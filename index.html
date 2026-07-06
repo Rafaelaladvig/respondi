@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultoria Financeira · Rafaela Ladvig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --musgo: #3D5A3E; --musgo-light: #4e7050;
+    --terra: #C4673A; --terra-light: #d97a4d;
+    --creme: #F9F5F0; --creme-dark: #EFE9E1;
+    --marrom: #2C1810; --marrom-soft: #5a3d2b;
+    --cinza: #8a8a8a; --branco: #ffffff;
+  }
+  html, body { height: 100%; font-family: 'Poppins', sans-serif; background: var(--creme); color: var(--marrom); overflow: hidden; }
+  #app { height: 100vh; display: flex; flex-direction: column; }
+  #progress-bar-wrap { height: 3px; background: var(--creme-dark); flex-shrink: 0; }
+  #progress-bar { height: 100%; background: var(--terra); transition: width 0.5s cubic-bezier(.4,0,.2,1); width: 0%; }
+  #content { flex: 1; overflow: hidden; position: relative; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; opacity: 0; pointer-events: none; transform: translateY(30px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .screen.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .screen.exit-up { opacity: 0; transform: translateY(-30px); }
+  #screen-welcome { background: var(--musgo); color: var(--creme); text-align: center; }
+  .brand-tag { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(249,245,240,0.6); margin-bottom: 2rem; }
+  .welcome-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--creme); max-width: 540px; margin-bottom: 1rem; }
+  .welcome-title em { font-style: italic; color: #d4b896; }
+  .welcome-sub { font-size: 0.88rem; font-weight: 300; color: rgba(249,245,240,0.72); max-width: 400px; line-height: 1.7; margin-bottom: 2.5rem; }
+  .welcome-time { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: rgba(249,245,240,0.5); margin-bottom: 2.5rem; }
+  #screen-question { background: var(--creme); }
+  .q-wrap { width: 100%; max-width: 560px; }
+  .q-counter { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--terra); margin-bottom: 1.2rem; }
+  .q-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-weight: 400; line-height: 1.3; color: var(--marrom); margin-bottom: 0.5rem; }
+  .q-sub { font-size: 0.82rem; color: var(--cinza); margin-bottom: 2rem; font-weight: 300; }
+  .q-input { width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent; padding: 0.7rem 0; font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 300; color: var(--marrom); outline: none; transition: border-color 0.25s; caret-color: var(--terra); }
+  .q-input:focus { border-bottom-color: var(--terra); }
+  .q-input::placeholder { color: #bfb9b2; }
+  .choices { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
+  .choice-btn { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1.1rem; border: 1.5px solid var(--creme-dark); border-radius: 8px; background: var(--branco); cursor: pointer; text-align: left; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 400; color: var(--marrom-soft); transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .choice-btn:hover { border-color: var(--terra); color: var(--marrom); }
+  .choice-btn.selected { border-color: var(--terra); background: #fdf0ea; color: var(--marrom); font-weight: 500; }
+  .choice-letter { width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; }
+  .choice-btn.selected .choice-letter { background: var(--terra); border-color: var(--terra); color: white; }
+  .q-textarea { width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent; padding: 0.7rem 0; font-family: 'Poppins', sans-serif; font-size: 0.95rem; font-weight: 300; color: var(--marrom); outline: none; resize: none; transition: border-color 0.25s; caret-color: var(--terra); min-height: 80px; }
+  .q-textarea:focus { border-bottom-color: var(--terra); }
+  .q-textarea::placeholder { color: #bfb9b2; }
+  .nav-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+  .btn-next { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.6rem; background: var(--terra); color: white; border: none; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+  .btn-next:hover { background: var(--terra-light); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .btn-back { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--creme-dark); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--cinza); transition: border-color 0.2s, color 0.2s; flex-shrink: 0; }
+  .btn-back:hover { border-color: var(--marrom-soft); color: var(--marrom); }
+  .hint { font-size: 0.7rem; color: var(--cinza); margin-top: 0.8rem; }
+  #screen-done { background: var(--musgo); color: var(--creme); text-align: center; }
+  .done-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(249,245,240,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .done-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 300; line-height: 1.2; color: var(--creme); max-width: 460px; margin-bottom: 1rem; }
+  .done-title em { font-style: italic; color: #d4b896; }
+  .done-sub { font-size: 0.85rem; font-weight: 300; color: rgba(249,245,240,0.65); max-width: 380px; line-height: 1.75; margin-bottom: 2rem; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 2rem; background: var(--terra); color: white; border: none; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; text-decoration: none; }
+  .btn-primary:hover { background: var(--terra-light); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: default; transform: none; }
+  .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .key-hint { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; color: var(--cinza); }
+  kbd { background: var(--creme-dark); border-radius: 3px; padding: 1px 5px; font-family: monospace; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div id="content">
+
+    <div class="screen active" id="screen-welcome">
+      <p class="brand-tag">Rafaela Ladvig · Consultoria Financeira</p>
+      <h1 class="welcome-title">Antes de tudo, quero te <em>conhecer de verdade</em></h1>
+      <p class="welcome-sub">Responda algumas perguntas rápidas para eu entender o seu momento e ver se a consultoria faz sentido pra você agora.</p>
+      <div class="welcome-time">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Menos de 3 minutos
+      </div>
+      <button class="btn-primary" id="btn-start" onclick="startQuiz()">
+        Quero participar
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <div class="screen" id="screen-question">
+      <div class="q-wrap">
+        <p class="q-counter" id="q-counter">Pergunta 1 de 9</p>
+        <h2 class="q-title" id="q-title"></h2>
+        <p class="q-sub" id="q-sub"></p>
+        <div id="q-field"></div>
+        <div class="nav-row">
+          <button class="btn-back" id="btn-back" onclick="goBack()" title="Voltar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="btn-next" id="btn-next" onclick="goNext()">
+            Continuar
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+        <p class="hint key-hint">Pressione <kbd>Enter</kbd> para continuar</p>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-done">
+      <div class="done-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d4b896" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="done-title">Respostas recebidas com <em>carinho</em> ✨</h2>
+      <p class="done-sub">Obrigada por compartilhar o seu momento comigo! Vou analisar com atenção e, se fizer sentido, te chamo no WhatsApp para uma conversa.</p>
+      <p class="done-sub" style="margin-bottom:0; font-size:0.78rem; opacity:0.5;">Costuma ser em até 48h 🤍</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ceqvwrzyqjpxvekapqto.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcXZ3cnp5cWpweHZla2FwcXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDU1MDUsImV4cCI6MjA5NzgyMTUwNX0.IJZlL7UT07KHHDRMpkkMShWIVQfQgcbZjSxWtpF3VvU';
+let _sbClient = null;
+function getSupabase() {
+  if (_sbClient) return _sbClient;
+  if (typeof window.supabase === 'undefined') return null;
+  _sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return _sbClient;
+}
+
+async function waitForSupabase(maxMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    const sb = getSupabase();
+    if (sb) return sb;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  return null;
+}
+
+let questions = [];
+let current = 0;
+let answers = {};
+
+async function startQuiz() {
+  const btn = document.getElementById('btn-start');
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>';
+
+  await loadQuestions();
+
+  btn.disabled = false;
+  btn.innerHTML = originalHTML;
+
+  if (questions.length === 0) {
+    alert('Não foi possível carregar as perguntas agora. Verifique sua conexão e tente novamente.');
+    return;
+  }
+
+  current = 0;
+  showQuestion(0);
+  transitionTo('screen-question');
+}
+
+async function loadQuestions() {
+  const sb = await waitForSupabase(5000);
+  if (!sb) { questions = []; return; }
+  const { data, error } = await sb
+    .from('perguntas')
+    .select('*')
+    .eq('ativa', true)
+    .order('ordem', { ascending: true });
+  if (error) {
+    console.error('Erro ao carregar perguntas:', error);
+    questions = [];
+    return;
+  }
+  questions = (data || []).map(q => ({
+    id: q.id,
+    field: q.campo_id,
+    title: q.titulo,
+    sub: q.subtitulo || '',
+    type: q.tipo,
+    required: q.obrigatoria,
+    placeholder: q.placeholder || '',
+    options: Array.isArray(q.opcoes) ? q.opcoes : [],
+  }));
+}
+
+function showQuestion(idx) {
+  const q = questions[idx];
+  document.getElementById('q-counter').textContent = `Pergunta ${idx + 1} de ${questions.length}`;
+  document.getElementById('q-title').textContent = q.title;
+  document.getElementById('q-sub').textContent = q.sub || '';
+
+  const field = document.getElementById('q-field');
+  field.innerHTML = '';
+
+  if (q.type === 'text' || q.type === 'tel') {
+    const inp = document.createElement('input');
+    inp.className = 'q-input';
+    inp.type = q.type;
+    inp.placeholder = q.placeholder || '';
+    inp.value = answers[q.field] || '';
+    inp.id = 'q-current-input';
+    inp.addEventListener('input', updateNextBtn);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') goNext(); });
+    field.appendChild(inp);
+    setTimeout(() => inp.focus(), 350);
+  }
+
+  if (q.type === 'choice' || q.type === 'choice-other') {
+    const wrap = document.createElement('div');
+    wrap.className = 'choices';
+    const letters = 'ABCDEFGHIJ';
+    const isOtherType = q.type === 'choice-other';
+    const lastOpt = isOtherType ? q.options[q.options.length - 1] : null;
+
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      const prevVal = answers[q.field];
+      const isSelected = prevVal === opt || (isOtherType && opt === lastOpt && prevVal && !q.options.slice(0,-1).includes(prevVal));
+      btn.className = 'choice-btn' + (isSelected ? ' selected' : '');
+      btn.innerHTML = `<span class="choice-letter">${letters[i] || '•'}</span>${opt}`;
+      btn.onclick = () => {
+        wrap.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        if (isOtherType && opt === lastOpt) {
+          answers[q.field] = '__outro__';
+          let extra = document.getElementById('other-input-wrap');
+          if (!extra) {
+            extra = document.createElement('div');
+            extra.id = 'other-input-wrap';
+            extra.style.marginTop = '1rem';
+            const inp = document.createElement('input');
+            inp.className = 'q-input';
+            inp.type = 'text';
+            inp.placeholder = 'Conta pra mim o que você faz...';
+            inp.id = 'other-input';
+            inp.addEventListener('input', () => {
+              answers[q.field] = inp.value.trim() || '__outro__';
+              updateNextBtn();
+            });
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') goNext(); });
+            extra.appendChild(inp);
+            wrap.after(extra);
+            setTimeout(() => inp.focus(), 100);
+          }
+          updateNextBtn();
+        } else {
+          const extra = document.getElementById('other-input-wrap');
+          if (extra) extra.remove();
+          answers[q.field] = opt;
+          updateNextBtn();
+          setTimeout(() => goNext(), 420);
+        }
+      };
+      wrap.appendChild(btn);
+    });
+    field.appendChild(wrap);
+
+    if (isOtherType && answers[q.field] && !q.options.slice(0,-1).includes(answers[q.field])) {
+      const extra = document.createElement('div');
+      extra.id = 'other-input-wrap';
+      extra.style.marginTop = '1rem';
+      const inp = document.createElement('input');
+      inp.className = 'q-input';
+      inp.type = 'text';
+      inp.placeholder = 'Conta pra mim o que você faz...';
+      inp.id = 'other-input';
+      inp.value = answers[q.field] === '__outro__' ? '' : answers[q.field];
+      inp.addEventListener('input', () => {
+        answers[q.field] = inp.value.trim() || '__outro__';
+        updateNextBtn();
+      });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') goNext(); });
+      extra.appendChild(inp);
+      field.appendChild(extra);
+    }
+  }
+
+  if (q.type === 'multi') {
+    if (!answers[q.field]) answers[q.field] = [];
+    const wrap = document.createElement('div');
+    wrap.className = 'choices';
+    const letters = 'ABCDEFGHIJ';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      const sel = answers[q.field].includes(opt);
+      btn.className = 'choice-btn' + (sel ? ' selected' : '');
+      btn.innerHTML = `<span class="choice-letter">${letters[i] || '•'}</span>${opt}`;
+      btn.onclick = () => {
+        const arr = answers[q.field];
+        const pos = arr.indexOf(opt);
+        if (pos === -1) arr.push(opt); else arr.splice(pos, 1);
+        btn.classList.toggle('selected');
+        updateNextBtn();
+      };
+      wrap.appendChild(btn);
+    });
+    field.appendChild(wrap);
+  }
+
+  if (q.type === 'textarea') {
+    const ta = document.createElement('textarea');
+    ta.className = 'q-textarea';
+    ta.placeholder = q.placeholder || '';
+    ta.value = answers[q.field] || '';
+    ta.id = 'q-current-input';
+    ta.rows = 4;
+    ta.addEventListener('input', updateNextBtn);
+    field.appendChild(ta);
+    setTimeout(() => ta.focus(), 350);
+  }
+
+  const pct = (idx / questions.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('btn-back').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const q = questions[current];
+  let valid = false;
+  if (q.type === 'text' || q.type === 'tel') {
+    const inp = document.getElementById('q-current-input');
+    valid = !q.required || (inp && inp.value.trim().length >= 2);
+  } else if (q.type === 'choice' || q.type === 'choice-other') {
+    const val = answers[q.field];
+    valid = !q.required || (!!val && val !== '__outro__');
+  } else if (q.type === 'multi') {
+    valid = !q.required || (answers[q.field] && answers[q.field].length > 0);
+  } else if (q.type === 'textarea') {
+    valid = true;
+  }
+  document.getElementById('btn-next').disabled = !valid;
+}
+
+function goNext() {
+  const q = questions[current];
+  if (q.type === 'text' || q.type === 'tel' || q.type === 'textarea') {
+    const inp = document.getElementById('q-current-input');
+    if (inp) answers[q.field] = inp.value.trim();
+  }
+  if (document.getElementById('btn-next').disabled) return;
+
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion(current);
+  } else {
+    submitAnswers();
+  }
+}
+
+function goBack() {
+  if (current > 0) { current--; showQuestion(current); }
+}
+
+async function submitAnswers() {
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('btn-next').innerHTML = '<span class="loader"></span>';
+
+  const flat = {
+    nome: answers.nome || null,
+    whatsapp: answers.whatsapp || null,
+    profissao: (answers.profissao === '__outro__' ? null : answers.profissao) || null,
+    faturamento: answers.faturamento || null,
+    maior_dor: Array.isArray(answers.maior_dor) ? answers.maior_dor : (answers.maior_dor ? [answers.maior_dor] : []),
+    tempo: answers.tempo || null,
+    investimento: answers.investimento || null,
+    instagram: answers.instagram || null,
+    mensagem: answers.mensagem || null,
+  };
+
+  try {
+    const sb = getSupabase();
+    if (!sb) throw new Error('SDK não carregado');
+    const { error } = await sb.from('prospeccao').insert([flat]);
+    if (error) {
+      console.error('Erro ao salvar:', error);
+      alert('Ops, algo deu errado ao enviar. Tenta novamente em instantes 💛');
+      document.getElementById('btn-next').disabled = false;
+      document.getElementById('btn-next').innerHTML = 'Continuar';
+      return;
+    }
+  } catch (err) {
+    console.error('Erro de conexão:', err);
+    alert('Ops, sem conexão no momento. Tenta novamente 💛');
+    document.getElementById('btn-next').disabled = false;
+    document.getElementById('btn-next').innerHTML = 'Continuar';
+    return;
+  }
+
+  document.getElementById('progress-bar').style.width = '100%';
+  transitionTo('screen-done');
+}
+
+let currentScreen = 'screen-welcome';
+function transitionTo(id) {
+  const prev = document.getElementById(currentScreen);
+  const next = document.getElementById(id);
+  prev.classList.add('exit-up');
+  setTimeout(() => { prev.classList.remove('active', 'exit-up'); }, 350);
+  setTimeout(() => { next.classList.add('active'); currentScreen = id; }, 200);
+}
+
+document.addEventListener('keydown', e => {
+  if (currentScreen === 'screen-question' && e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') goNext();
+});
+</script>
+</body>
+</html>
