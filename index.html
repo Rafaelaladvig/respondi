@@ -6,70 +6,901 @@
 <title>Consultoria Financeira · Rafaela Ladvig</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
   :root {
-    --musgo: #3D5A3E; --musgo-light: #4e7050;
-    --terra: #C4673A; --terra-light: #d97a4d;
-    --creme: #F9F5F0; --creme-dark: #EFE9E1;
-    --marrom: #2C1810; --marrom-soft: #5a3d2b;
-    --cinza: #8a8a8a; --branco: #ffffff;
+    --musgo: #3D5A3E;
+    --musgo-light: #4e7050;
+    --terra: #C4673A;
+    --terra-light: #d97a4d;
+    --creme: #F9F5F0;
+    --creme-dark: #EFE9E1;
+    --marrom: #2C1810;
+    --marrom-soft: #5a3d2b;
+    --cinza: #8a8a8a;
+    --branco: #ffffff;
   }
-  html, body { height: 100%; font-family: 'Poppins', sans-serif; background: var(--creme); color: var(--marrom); overflow: hidden; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Poppins', sans-serif;
+    background: var(--creme);
+    color: var(--marrom);
+    overflow: hidden;
+  }
+
   #app { height: 100vh; display: flex; flex-direction: column; }
+
   #progress-bar-wrap { height: 3px; background: var(--creme-dark); flex-shrink: 0; }
   #progress-bar { height: 100%; background: var(--terra); transition: width 0.5s cubic-bezier(.4,0,.2,1); width: 0%; }
+
   #content { flex: 1; overflow: hidden; position: relative; }
-  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; opacity: 0; pointer-events: none; transform: translateY(30px); transition: opacity 0.4s ease, transform 0.4s ease; }
+
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem 1.5rem;
+    opacity: 0; pointer-events: none; transform: translateY(30px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
   .screen.active { opacity: 1; pointer-events: all; transform: translateY(0); }
   .screen.exit-up { opacity: 0; transform: translateY(-30px); }
+
   #screen-welcome { background: var(--musgo); color: var(--creme); text-align: center; }
-  .brand-tag { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(249,245,240,0.6); margin-bottom: 2rem; }
-  .welcome-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--creme); max-width: 540px; margin-bottom: 1rem; }
+  .brand-tag {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(249,245,240,0.6); margin-bottom: 2rem;
+  }
+  .welcome-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 300;
+    line-height: 1.15; color: var(--creme); max-width: 540px; margin-bottom: 1rem;
+  }
   .welcome-title em { font-style: italic; color: #d4b896; }
-  .welcome-sub { font-size: 0.88rem; font-weight: 300; color: rgba(249,245,240,0.72); max-width: 400px; line-height: 1.7; margin-bottom: 2.5rem; }
-  .welcome-time { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: rgba(249,245,240,0.5); margin-bottom: 2.5rem; }
+  .welcome-sub {
+    font-size: 0.88rem; font-weight: 300; color: rgba(249,245,240,0.72);
+    max-width: 400px; line-height: 1.7; margin-bottom: 2.5rem;
+  }
+  .welcome-time {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.75rem; color: rgba(249,245,240,0.5); margin-bottom: 2.5rem;
+  }
+  .welcome-time svg { opacity: 0.6; }
+
   #screen-question { background: var(--creme); }
   .q-wrap { width: 100%; max-width: 560px; }
-  .q-counter { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--terra); margin-bottom: 1.2rem; }
-  .q-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-weight: 400; line-height: 1.3; color: var(--marrom); margin-bottom: 0.5rem; }
+  .q-counter {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--terra); margin-bottom: 1.2rem;
+  }
+  .q-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-weight: 400;
+    line-height: 1.3; color: var(--marrom); margin-bottom: 0.5rem;
+  }
   .q-sub { font-size: 0.82rem; color: var(--cinza); margin-bottom: 2rem; font-weight: 300; }
-  .q-input { width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent; padding: 0.7rem 0; font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 300; color: var(--marrom); outline: none; transition: border-color 0.25s; caret-color: var(--terra); }
+
+  .q-input {
+    width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent;
+    padding: 0.7rem 0; font-size: 1.1rem; font-weight: 300; color: var(--marrom);
+    outline: none; transition: border-color 0.25s; caret-color: var(--terra);
+  }
   .q-input:focus { border-bottom-color: var(--terra); }
   .q-input::placeholder { color: #bfb9b2; }
+
   .choices { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
-  .choice-btn { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1.1rem; border: 1.5px solid var(--creme-dark); border-radius: 8px; background: var(--branco); cursor: pointer; text-align: left; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 400; color: var(--marrom-soft); transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .choice-btn {
+    display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1.1rem;
+    border: 1.5px solid var(--creme-dark); border-radius: 8px; background: var(--branco);
+    cursor: pointer; text-align: left; font-size: 0.88rem; font-weight: 400; color: var(--marrom-soft);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
   .choice-btn:hover { border-color: var(--terra); color: var(--marrom); }
   .choice-btn.selected { border-color: var(--terra); background: #fdf0ea; color: var(--marrom); font-weight: 500; }
-  .choice-letter { width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; }
+  .choice-letter {
+    width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; flex-shrink: 0;
+  }
   .choice-btn.selected .choice-letter { background: var(--terra); border-color: var(--terra); color: white; }
-  .q-textarea { width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent; padding: 0.7rem 0; font-family: 'Poppins', sans-serif; font-size: 0.95rem; font-weight: 300; color: var(--marrom); outline: none; resize: none; transition: border-color 0.25s; caret-color: var(--terra); min-height: 80px; }
+
+  .q-textarea {
+    width: 100%; border: none; border-bottom: 2px solid var(--creme-dark); background: transparent;
+    padding: 0.7rem 0; font-size: 0.95rem; font-weight: 300; color: var(--marrom);
+    outline: none; resize: none; transition: border-color 0.25s; caret-color: var(--terra); min-height: 80px;
+  }
   .q-textarea:focus { border-bottom-color: var(--terra); }
   .q-textarea::placeholder { color: #bfb9b2; }
+
   .nav-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 2rem; }
-  .btn-next { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.6rem; background: var(--terra); color: white; border: none; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+  .btn-next {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.6rem;
+    background: var(--terra); color: white; border: none; border-radius: 6px;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s;
+  }
   .btn-next:hover { background: var(--terra-light); transform: translateY(-1px); }
   .btn-next:disabled { opacity: 0.45; cursor: default; transform: none; }
-  .btn-back { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--creme-dark); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--cinza); transition: border-color 0.2s, color 0.2s; flex-shrink: 0; }
+  .btn-back {
+    width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--creme-dark);
+    background: transparent; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--cinza); transition: border-color 0.2s, color 0.2s; flex-shrink: 0;
+  }
   .btn-back:hover { border-color: var(--marrom-soft); color: var(--marrom); }
   .hint { font-size: 0.7rem; color: var(--cinza); margin-top: 0.8rem; }
+
   #screen-done { background: var(--musgo); color: var(--creme); text-align: center; }
-  .done-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(249,245,240,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
-  .done-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 300; line-height: 1.2; color: var(--creme); max-width: 460px; margin-bottom: 1rem; }
+  .done-icon {
+    width: 56px; height: 56px; border-radius: 50%; background: rgba(249,245,240,0.12);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;
+  }
+  .done-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 300;
+    line-height: 1.2; color: var(--creme); max-width: 460px; margin-bottom: 1rem;
+  }
   .done-title em { font-style: italic; color: #d4b896; }
-  .done-sub { font-size: 0.85rem; font-weight: 300; color: rgba(249,245,240,0.65); max-width: 380px; line-height: 1.75; margin-bottom: 2rem; }
-  .btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 2rem; background: var(--terra); color: white; border: none; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; text-decoration: none; }
+  .done-sub {
+    font-size: 0.85rem; font-weight: 300; color: rgba(249,245,240,0.65);
+    max-width: 380px; line-height: 1.75; margin-bottom: 2rem;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 2rem;
+    background: var(--terra); color: white; border: none; border-radius: 6px;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; text-decoration: none;
+  }
   .btn-primary:hover { background: var(--terra-light); transform: translateY(-1px); }
   .btn-primary:disabled { opacity: 0.5; cursor: default; transform: none; }
-  .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem;
+    background: transparent; color: var(--marrom-soft); border: 1.5px solid var(--creme-dark); border-radius: 6px;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--terra); color: var(--terra); }
+
+  /* ── ADMIN GERAL ── */
+  #admin-page { display: none; min-height: 100vh; background: var(--creme); overflow-y: auto; position: relative; z-index: 10; }
+  #admin-page.visible { display: block; }
+
+  /* ── TOPBAR ── */
+  .admin-topbar {
+    background: var(--musgo);
+    padding: 0.9rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.8rem; }
+  .topbar-back {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid rgba(249,245,240,0.2); background: transparent;
+    color: rgba(249,245,240,0.7); cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .topbar-back:hover { border-color: rgba(249,245,240,0.5); color: var(--creme); }
+  .topbar-back.visible { display: flex; }
+  .topbar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 400; color: var(--creme);
+  }
+  .topbar-title span { font-style: italic; opacity: 0.7; font-size: 0.9rem; }
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+  .admin-email { font-size: 0.72rem; color: rgba(249,245,240,0.45); }
+  .btn-logout { background: transparent; border: none; color: rgba(249,245,240,0.5); font-size: 0.72rem; cursor: pointer; font-family: 'Poppins', sans-serif; text-decoration: underline; }
+  .btn-logout:hover { color: var(--terra-light); }
+
+  /* ── MENU CENTRAL ── */
+  #admin-menu {
+    max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem;
+  }
+  .menu-greeting {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 300; color: var(--marrom);
+    margin-bottom: 0.4rem;
+  }
+  .menu-greeting em { font-style: italic; color: var(--terra); }
+  .menu-sub { font-size: 0.82rem; color: var(--cinza); margin-bottom: 2rem; font-weight: 300; }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 420px) { .menu-grid { grid-template-columns: 1fr; } }
+  .menu-card {
+    background: var(--branco);
+    border: 1.5px solid var(--creme-dark);
+    border-radius: 14px;
+    padding: 1.5rem 1.3rem;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    text-align: left;
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .menu-card:hover { border-color: var(--terra); box-shadow: 0 4px 20px rgba(196,103,58,0.12); transform: translateY(-2px); }
+  .menu-card-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .menu-card-icon.verde { background: #eaf0ea; color: var(--musgo); }
+  .menu-card-icon.terra { background: #fdf0ea; color: var(--terra); }
+  .menu-card-icon.marrom { background: #f0ebe3; color: var(--marrom-soft); }
+  .menu-card-icon.azul { background: #eaf0f5; color: #3a5a7a; }
+  .menu-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 500; color: var(--marrom); }
+  .menu-card-desc { font-size: 0.75rem; color: var(--cinza); font-weight: 300; line-height: 1.5; }
+
+  /* ── MÓDULOS ── */
+  .admin-module { display: none; padding: 1.5rem 1.5rem 4rem; max-width: 920px; margin: 0 auto; }
+  .admin-module.active { display: block; }
+
+  .admin-tabs {
+    max-width: 920px; margin: 0 auto 1.5rem;
+  }
+
+  .admin-tabs {
+    max-width: 920px; margin: 0 auto 1.5rem;
+    display: flex; gap: 4px; background: var(--creme-dark); border-radius: 8px; padding: 4px; width: fit-content;
+  }
+  .admin-tab {
+    padding: 0.5rem 1.1rem; font-size: 0.8rem; font-weight: 500; border: none; background: transparent;
+    color: var(--marrom-soft); border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .admin-tab.active { background: var(--branco); color: var(--terra); }
+
+  .admin-stats { display: flex; gap: 1rem; flex-wrap: wrap; max-width: 920px; margin: 0 auto 1.5rem; }
+  .stat-chip { background: var(--branco); border: 1px solid var(--creme-dark); border-radius: 6px; padding: 0.5rem 0.9rem; font-size: 0.78rem; color: var(--marrom-soft); }
+  .stat-chip strong { color: var(--terra); font-size: 1rem; display: block; }
+
+  .admin-view { max-width: 920px; margin: 0 auto; display: none; }
+  .admin-view.active { display: block; }
+
+  .response-grid { display: flex; flex-direction: column; gap: 1rem; }
+  .response-card {
+    background: var(--branco); border: 1px solid var(--creme-dark); border-radius: 10px; padding: 1.25rem 1.5rem;
+    cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .response-card:hover { border-color: var(--terra); box-shadow: 0 2px 12px rgba(196,103,58,0.1); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 500; color: var(--marrom); }
+  .card-date { font-size: 0.72rem; color: var(--cinza); white-space: nowrap; }
+  .card-meta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .tag { background: var(--creme-dark); border-radius: 20px; padding: 0.2rem 0.7rem; font-size: 0.72rem; color: var(--marrom-soft); font-weight: 500; }
+  .tag.terra { background: #fdf0ea; color: var(--terra); }
+  .tag.musgo { background: #eaf0ea; color: var(--musgo); }
+  .card-detail { display: none; border-top: 1px solid var(--creme-dark); padding-top: 0.9rem; margin-top: 0.9rem; }
+  .response-card.open .card-detail { display: block; }
+  .detail-row { display: grid; grid-template-columns: 140px 1fr; gap: 0.3rem 1rem; margin-bottom: 0.5rem; font-size: 0.82rem; }
+  .detail-label { color: var(--cinza); font-weight: 500; }
+  .detail-value { color: var(--marrom); }
+  .card-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .btn-wa {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem;
+    background: #25D366; color: white; border: none; border-radius: 6px;
+    font-size: 0.78rem; font-weight: 500; cursor: pointer; text-decoration: none; transition: opacity 0.2s;
+  }
+  .btn-wa:hover { opacity: 0.85; }
+  .btn-del {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.8rem;
+    background: transparent; color: #cc4444; border: 1px solid #f0c0c0; border-radius: 6px;
+    font-size: 0.78rem; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-del:hover { background: #fff0f0; }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--cinza); }
+  .empty-state p { font-size: 0.88rem; margin-top: 0.5rem; }
+
+  .perguntas-toolbar { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  .pergunta-card {
+    background: var(--branco); border: 1px solid var(--creme-dark); border-radius: 10px;
+    padding: 1.1rem 1.4rem; margin-bottom: 0.8rem; display: flex; align-items: flex-start; gap: 1rem;
+  }
+  .pergunta-card.inativa { opacity: 0.5; }
+  .pergunta-order { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; padding-top: 2px; }
+  .order-btn {
+    width: 22px; height: 18px; border: 1px solid var(--creme-dark); background: var(--creme);
+    border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--cinza);
+  }
+  .order-btn:hover { border-color: var(--terra); color: var(--terra); }
+  .pergunta-body { flex: 1; min-width: 0; }
+  .pergunta-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
+  .pergunta-titulo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--marrom); }
+  .pergunta-meta { font-size: 0.7rem; color: var(--cinza); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .pergunta-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--creme-dark); background: var(--creme);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--marrom-soft);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--terra); color: var(--terra); }
+  .icon-btn.danger:hover { border-color: #cc4444; color: #cc4444; }
+
+  .toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--creme-dark); border-radius: 20px; cursor: pointer; transition: background 0.2s; }
+  .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s; }
+  .toggle-switch input:checked + .toggle-slider { background: var(--musgo); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  #pergunta-modal-overlay {
+    position: fixed; inset: 0; background: rgba(44,24,16,0.55); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; z-index: 200; padding: 1rem;
+  }
+  #pergunta-modal-overlay.hidden { display: none; }
+  .pergunta-modal {
+    background: var(--branco); border-radius: 14px; padding: 2rem; width: 100%; max-width: 480px;
+    max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(44,24,16,0.2);
+  }
+  .pergunta-modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 500; color: var(--musgo); margin-bottom: 1.3rem; }
+  .field-group { margin-bottom: 1rem; }
+  .field-label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--marrom-soft); margin-bottom: 0.35rem; }
+  .field-input, .field-select, .field-textarea {
+    width: 100%; border: 1.5px solid var(--creme-dark); border-radius: 6px; padding: 0.6rem 0.8rem;
+    font-size: 0.86rem; color: var(--marrom); outline: none; transition: border-color 0.2s; background: var(--branco);
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--terra); }
+  .field-textarea { resize: vertical; min-height: 60px; }
+  .field-checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--marrom-soft); }
+  .opcoes-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .opcao-row { display: flex; gap: 0.4rem; }
+  .opcao-row input { flex: 1; }
+  .btn-remove-opcao { width: 32px; flex-shrink: 0; border: 1px solid var(--creme-dark); background: var(--creme); border-radius: 6px; cursor: pointer; color: var(--cinza); }
+  .btn-remove-opcao:hover { color: #cc4444; border-color: #f0c0c0; }
+  .btn-add-opcao { margin-top: 0.5rem; font-size: 0.78rem; color: var(--terra); background: none; border: none; cursor: pointer; text-align: left; padding: 0.2rem 0; }
+  .modal-actions { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+  .modal-actions .btn-primary, .modal-actions .btn-secondary { flex: 1; justify-content: center; }
+
+  #login-overlay {
+    position: fixed; inset: 0; background: rgba(44,24,16,0.55); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem;
+  }
+  #login-overlay.hidden { display: none; }
+  .login-box { background: var(--branco); border-radius: 12px; padding: 2.5rem 2rem; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 20px 60px rgba(44,24,16,0.18); }
+  .login-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 400; color: var(--musgo); margin-bottom: 0.4rem; }
+  .login-sub { font-size: 0.8rem; color: var(--cinza); margin-bottom: 1.5rem; }
+  .login-input {
+    width: 100%; border: 1.5px solid var(--creme-dark); border-radius: 6px; padding: 0.75rem 1rem;
+    font-size: 0.9rem; color: var(--marrom); outline: none; transition: border-color 0.2s; margin-bottom: 0.8rem;
+  }
+  .login-input:focus { border-color: var(--terra); }
+  .login-error { font-size: 0.78rem; color: #cc4444; margin-top: -0.3rem; margin-bottom: 0.8rem; display: none; }
+
+  .loader {
+    display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+  }
+  .loader.dark { border: 2px solid rgba(196,103,58,0.25); border-top-color: var(--terra); }
   @keyframes spin { to { transform: rotate(360deg); } }
+
   .key-hint { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; color: var(--cinza); }
   kbd { background: var(--creme-dark); border-radius: 3px; padding: 1px 5px; font-family: monospace; font-size: 0.75rem; }
+
+  @media (max-width: 480px) {
+    .detail-row { grid-template-columns: 1fr; }
+    .detail-label { margin-bottom: -0.3rem; }
+    .pergunta-card { flex-direction: column; }
+  }
+
+  /* ═══ MÓDULO GESTÃO DE CONTEÚDO ═══ */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    /* Paleta Rafaela Ladvig */
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EBE3;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.15);
+    --text: #2C2416;
+    --text2: #6B5C4A;
+    --text3: #A8947E;
+
+    /* Cores da marca */
+    --verde: #3D5A3E;        /* verde musgo */
+    --verde-light: #E8EFE8;
+    --terracota: #C4673A;    /* terracota */
+    --terracota-light: #F5E9E2;
+    --marrom: #3B2A1A;       /* marrom escuro */
+    --marrom-light: #EDE5DB;
+    --bege: #D4BFA8;         /* bege dourado */
+    --bege-light: #FAF6F1;
+
+    /* Aliases para o sistema */
+    --primary: var(--verde);
+    --primary-light: var(--verde-light);
+    --primary-dark: #2A3F2B;
+    --accent: var(--terracota);
+    --accent-light: var(--terracota-light);
+
+    /* Status cores */
+    --amber: #C4673A;
+    --amber-light: #F5E9E2;
+    --blue: #3D5A3E;
+    --blue-light: #E8EFE8;
+    --green: #3B6B3C;
+    --green-light: #E3EEE3;
+    --rose: #8B3A1A;
+    --rose-light: #F5E3DB;
+    --pink: #C4673A;
+    --pink-light: #F5E9E2;
+    --teal: #3D5A3E;
+    --teal-light: #E8EFE8;
+
+    --radius: 8px; --radius-lg: 14px;
+    --font-title: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Poppins', system-ui, sans-serif;
+  }
+
+  #module-conteudo { font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+  /* Títulos em Cormorant */
+  #module-conteudo h1, #module-conteudo h2, #module-conteudo h3, #module-conteudo .modal h3 { font-family: var(--font-title); letter-spacing: 0.02em; }
+
+
+  .app { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+  .header-left h1 { font-family: var(--font-title); font-size: 26px; font-weight: 600; color: var(--verde); letter-spacing: 0.04em; }
+  .header-left p { font-size: 12px; color: var(--text3); margin-top: 3px; font-weight: 300; letter-spacing: 0.02em; }
+  .header-left small { font-size: 11px; color: var(--bege); text-transform: uppercase; letter-spacing: 0.12em; display: block; margin-bottom: 2px; }
+  .tabs { display: flex; gap: 4px; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 4px; }
+  .tab { padding: 7px 14px; font-size: 12px; border: none; background: transparent; color: var(--text2); border-radius: 6px; cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; gap: 6px; transition: all 0.15s; font-weight: 400; letter-spacing: 0.02em; }
+  .tab.active { background: var(--verde); color: #fff; font-weight: 500; }
+  .tab:not(.active):hover { background: var(--verde-light); color: var(--verde); }
+
+  /* STATS */
+  .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .stat-num { font-family: var(--font-title); font-size: 26px; font-weight: 600; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 400; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* WEEK NAV */
+  .week-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .week-label { font-size: 13px; color: var(--text2); font-weight: 400; font-family: var(--font-title); font-size: 15px; }
+  .week-nav { display: flex; gap: 4px; }
+  .icon-btn { border: 0.5px solid var(--border2); background: var(--surface); color: var(--text2); border-radius: 6px; width: 30px; height: 30px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: var(--verde-light); color: var(--verde); }
+  .today-btn { border: 0.5px solid var(--border2); background: var(--surface); color: var(--text2); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: var(--font-body); }
+  .today-btn:hover { background: var(--verde-light); color: var(--verde); }
+
+  /* KANBAN — 4 colunas */
+  .kanban { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .col { background: var(--surface2); border-radius: var(--radius-lg); padding: 14px; min-height: 200px; }
+  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .col-title { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text2); font-family: var(--font-body); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-amber { background: var(--terracota); }
+  .dot-blue  { background: var(--verde); }
+  .dot-green { background: #3B6B3C; }
+  .dot-rose  { background: var(--marrom); }
+  .col-count { font-size: 11px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 1px 8px; color: var(--text3); }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 2px 12px rgba(61,90,62,0.08); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+  .card-format { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; font-weight: 500; }
+  .card-edit-btn { border: none; background: transparent; color: var(--text3); cursor: pointer; font-size: 13px; padding: 1px 3px; border-radius: 4px; flex-shrink: 0; }
+  .card-edit-btn:hover { color: var(--verde); background: var(--verde-light); }
+  .card-title { font-family: var(--font-title); font-size: 15px; font-weight: 600; line-height: 1.35; margin-bottom: 5px; color: var(--text); }
+  .card-desc { font-size: 12px; color: var(--text2); line-height: 1.4; margin-bottom: 5px; }
+  .card-legenda-preview { font-size: 11px; color: var(--text3); line-height: 1.3; margin-bottom: 5px; border-left: 2px solid var(--bege); padding-left: 6px; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-footer { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .card-date { font-size: 11px; color: var(--text3); flex-shrink: 0; }
+  .card-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .move-btn { font-size: 10px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); padding: 2px 6px; border-radius: 5px; cursor: pointer; font-family: var(--font-body); white-space: nowrap; max-width: 100%; }
+  .move-btn.fwd { border-color: var(--verde); color: var(--verde); }
+  .move-btn:hover { background: var(--verde-light); }
+  .del-btn { border: none; background: transparent; color: var(--text3); cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 4px; flex-shrink: 0; }
+  .del-btn:hover { color: #c0392b; background: #fdecea; }
+
+  /* CARD POSTADO */
+  .card-postado { background: var(--surface); border: 0.5px solid var(--border); border-left: 3px solid var(--marrom); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+  .card-postado-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .card-postado-title { font-family: var(--font-title); font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .card-postado-format { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metricas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 8px; }
+  .metrica { background: var(--surface2); border-radius: 6px; padding: 5px 8px; }
+  .metrica-val { font-family: var(--font-title); font-size: 16px; font-weight: 600; color: var(--text); line-height: 1; }
+  .metrica-label { font-size: 10px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .metrica.destaque .metrica-val { color: var(--marrom); }
+
+  .add-btn { width: 100%; border: 1px dashed var(--bege); background: transparent; color: var(--text3); border-radius: var(--radius); padding: 8px; font-size: 12px; cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+  .add-btn:hover { background: var(--verde-light); color: var(--verde); border-color: var(--verde); }
+  .empty-col { text-align: center; padding: 1.5rem 0; color: var(--text3); font-size: 12px; }
+  .empty-col i { font-size: 22px; display: block; margin-bottom: 4px; opacity: 0.3; }
+
+  /* IDEAS */
+  .ideas-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .ideas-header h2 { font-family: var(--font-title); font-size: 22px; font-weight: 600; color: var(--verde); }
+  .ideas-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-btn { font-size: 12px; border: 0.5px solid var(--border2); background: var(--surface); color: var(--text2); padding: 4px 14px; border-radius: 20px; cursor: pointer; font-family: var(--font-body); }
+  .filter-btn.active { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .idea-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .idea-tag { font-size: 10px; padding: 2px 9px; border-radius: 10px; display: inline-block; margin-bottom: 7px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; }
+  .tag-financas  { background: var(--verde-light); color: var(--verde); }
+  .tag-cases     { background: var(--marrom-light); color: var(--marrom); }
+  .tag-dicas     { background: var(--terracota-light); color: var(--terracota); }
+  .tag-motivacao { background: var(--bege-light); color: #7A5C3A; }
+  .tag-outro     { background: var(--surface2); color: var(--text2); }
+  .idea-title { font-family: var(--font-title); font-size: 15px; font-weight: 600; line-height: 1.35; margin-bottom: 5px; color: var(--text); }
+  .idea-note { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .idea-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 4px; }
+  .idea-date { font-size: 11px; color: var(--text3); }
+  .idea-use { font-size: 11px; border: 0.5px solid var(--verde); background: transparent; color: var(--verde); padding: 3px 9px; border-radius: 5px; cursor: pointer; font-family: var(--font-body); }
+  .idea-use:hover { background: var(--verde-light); }
+  .empty-ideas { text-align: center; padding: 3rem 1rem; color: var(--text3); grid-column: 1/-1; }
+  .empty-ideas i { font-size: 36px; display: block; margin-bottom: 8px; opacity: 0.3; }
+
+  /* MODAL */
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(44,36,22,0.35); z-index: 200; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+  .backdrop.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 1.75rem; width: 100%; max-width: 520px; box-shadow: 0 8px 40px rgba(44,36,22,0.12); max-height: 90vh; overflow-y: auto; }
+  .modal h3 { font-family: var(--font-title); font-size: 22px; font-weight: 600; margin-bottom: 1.25rem; color: var(--verde); }
+  .modal-section { border-top: 0.5px solid var(--border); padding-top: 14px; margin-top: 14px; }
+  .modal-section-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text3); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .form-group { margin-bottom: 14px; }
+  label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+  input[type="text"], input[type="date"], input[type="number"], select, textarea { width: 100%; font-family: var(--font-body); font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 9px 12px; background: var(--surface); color: var(--text); outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(61,90,62,0.1); }
+  textarea { resize: vertical; min-height: 80px; }
+  textarea.legenda { min-height: 100px; font-size: 12px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.25rem; }
+  .btn-cancel { border: 0.5px solid var(--border2); background: transparent; color: var(--text2); padding: 9px 18px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-body); font-size: 13px; }
+  .btn-cancel:hover { background: var(--surface2); }
+  .btn-primary { border: none; background: var(--verde); color: #fff; padding: 9px 20px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-add-idea { display: flex; align-items: center; gap: 6px; border: none; background: var(--verde); color: #fff; padding: 9px 18px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 500; }
+  .btn-add-idea:hover { background: var(--primary-dark); }
+
+  /* Seção métricas no modal */
+  .metricas-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metrica-hint { font-size: 11px; color: var(--text3); margin-top: -10px; margin-bottom: 10px; }
+
+  /* Objetivos */
+  .obj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .obj-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .obj-badge-main { background: var(--verde-light); color: var(--verde); }
+  .estilo-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.4px; background: var(--terracota-light); color: var(--terracota); margin-bottom: 4px; }
+  .card-obj-preview { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .obj-pill { font-size: 10px; background: var(--verde-light); color: var(--verde); border-radius: 10px; padding: 2px 7px; }
+
+  /* Comparativo meta vs resultado */
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 8px; }
+  .comp-item { background: var(--surface2); border-radius: 6px; padding: 6px 8px; }
+  .comp-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+  .comp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  .comp-real { font-family: var(--font-title); font-size: 16px; font-weight: 600; }
+  .comp-meta { font-size: 10px; color: var(--text3); }
+  .comp-hit { color: #3B6B3C; }
+  .comp-miss { color: var(--terracota); }
+
+  /* META SEMANAL */
+  .meta-bar-wrap { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 1rem; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .meta-bar-label { font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--text2); }
+  .meta-bar-track { flex: 1; min-width: 120px; height: 6px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+  .meta-bar-fill { height: 100%; border-radius: 10px; background: var(--verde); transition: width 0.4s; }
+  .meta-bar-fill.hit { background: #3B6B3C; }
+  .meta-bar-count { font-size: 13px; color: var(--text2); white-space: nowrap; }
+  .meta-edit-btn { border: 0.5px solid var(--border2); background: transparent; color: var(--text3); border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer; font-family: var(--font-body); }
+  .meta-edit-btn:hover { background: var(--verde-light); color: var(--verde); }
+
+  /* DASHBOARD */
+  .dash-wrap { max-width: 820px; margin: 0 auto; }
+  .dash-period-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem; }
+  .dash-period-row h2 { font-family: var(--font-title); font-size: 22px; font-weight: 600; color: var(--verde); }
+  .dash-period-btns { display: flex; gap: 4px; }
+  .dash-period-btn { font-size: 12px; border: 0.5px solid var(--border2); background: var(--surface); color: var(--text2); padding: 5px 14px; border-radius: 20px; cursor: pointer; font-family: var(--font-body); }
+  .dash-period-btn.active { background: var(--verde); color: #fff; border-color: var(--verde); }
+
+  /* bloco do dashboard */
+  .dash-block { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 14px; }
+  .dash-block-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text3); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+
+  /* números resumo */
+  .dash-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dash-num-item { text-align: center; padding: 12px 8px; background: var(--surface2); border-radius: var(--radius); }
+  .dash-num-val { font-family: var(--font-title); font-size: 26px; font-weight: 600; line-height: 1; }
+  .dash-num-label { font-size: 10px; color: var(--text2); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* barras de ranking */
+  .dash-rank-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .dash-rank-row:last-child { margin-bottom: 0; }
+  .dash-rank-label { font-size: 13px; min-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dash-rank-bar-wrap { flex: 1; }
+  .dash-rank-bar { height: 7px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+  .dash-rank-fill { height: 100%; border-radius: 10px; background: var(--verde); transition: width 0.4s; }
+  .dash-rank-val { font-size: 12px; font-weight: 600; color: var(--text2); min-width: 28px; text-align: right; }
+  .dash-fmt-pill { font-size: 10px; background: var(--verde-light); color: var(--verde); border-radius: 10px; padding: 2px 8px; display: inline-block; font-weight: 500; }
+
+  /* top posts */
+  .dash-top-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .dash-top-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .dash-top-rank { font-size: 18px; font-weight: 700; color: var(--border2); min-width: 28px; text-align: center; line-height: 1.4; }
+  .dash-top-rank.gold { color: #C9963A; }
+  .dash-top-rank.silver { color: #A8A8A8; }
+  .dash-top-rank.bronze { color: #C97C3A; }
+  .dash-top-body { flex: 1; }
+  .dash-top-title { font-family: var(--font-title); font-size: 15px; font-weight: 600; margin-bottom: 3px; line-height: 1.35; color: var(--text); }
+  .dash-top-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--text3); }
+  .dash-top-highlight { font-weight: 700; color: var(--terracota); font-size: 13px; }
+
+  .dash-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dash-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  .dash-table tr:last-child td { border-bottom: none; }
+  .dash-bar { height: 6px; background: var(--surface2); border-radius: 6px; margin-top: 4px; overflow: hidden; }
+  .dash-bar-fill { height: 100%; border-radius: 6px; background: var(--verde); }
+  .dash-highlight { color: var(--terracota); font-weight: 600; }
+  .dash-empty { text-align: center; padding: 1.5rem; color: var(--text3); font-size: 13px; }
+
+  /* ── LEADS ─────────────────────────────────────────── */
+  .leads-wrap { max-width: 1060px; margin: 0 auto; }
+  .leads-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px; }
+  .leads-header h2 { font-family: var(--font-title); font-size: 22px; font-weight: 600; color: var(--verde); }
+  .leads-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .lead-stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; text-align: center; }
+  .lead-stat-num { font-family: var(--font-title); font-size: 24px; font-weight: 600; }
+  .lead-stat-label { font-size: 10px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* Pipeline kanban */
+  .leads-pipeline { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
+  .lead-col { background: var(--surface2); border-radius: var(--radius-lg); padding: 12px; min-height: 180px; }
+  .lead-col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .lead-col-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 5px; color: var(--text2); }
+  .lead-col-count { font-size: 11px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 1px 7px; color: var(--text3); }
+
+  /* Card de lead */
+  .lead-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 11px 13px; margin-bottom: 8px; cursor: pointer; transition: box-shadow 0.15s; }
+  .lead-card:hover { box-shadow: 0 2px 12px rgba(61,90,62,0.08); }
+  .lead-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+  .lead-name { font-family: var(--font-title); font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .lead-card-btns { display: flex; gap: 3px; flex-shrink: 0; }
+  .lead-temp { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .temp-quente { background: #FDECEA; color: #C0392B; }
+  .temp-morno  { background: var(--terracota-light); color: var(--terracota); }
+  .temp-frio   { background: var(--verde-light); color: var(--verde); }
+  .lead-servico { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .lead-origem { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+  .lead-followup { font-size: 10px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .followup-ok   { color: var(--text3); }
+  .followup-warn { color: var(--terracota); font-weight: 500; }
+  .followup-late { color: #C0392B; font-weight: 600; }
+  .lead-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+  .lead-move-btn { font-size: 10px; border: 0.5px solid var(--verde); color: var(--verde); background: transparent; padding: 2px 6px; border-radius: 5px; cursor: pointer; font-family: var(--font-body); white-space: nowrap; }
+  .lead-move-btn:hover { background: var(--verde-light); }
+  .lead-move-btn.back { border-color: var(--border2); color: var(--text3); }
+  .lead-move-btn.back:hover { background: var(--surface2); }
+  .lead-perdido { background: var(--surface); border: 0.5px solid var(--border); border-left: 3px solid #C0392B; border-radius: var(--radius); padding: 11px 13px; margin-bottom: 8px; opacity: 0.7; cursor: pointer; }
+  .lead-perdido:hover { opacity: 1; }
+
+  /* Modal de visualização do lead */
+  .lead-view-section { margin-bottom: 16px; }
+  .lead-view-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 4px; }
+  .lead-view-value { font-size: 14px; color: var(--text); line-height: 1.5; }
+  .lead-hist-item { padding: 8px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; color: var(--text2); line-height: 1.4; }
+  .lead-hist-item:last-child { border-bottom: none; }
+  .lead-hist-date { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+
+  @media (max-width: 900px) { .leads-pipeline { grid-template-columns: repeat(3, 1fr); } .leads-stats { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) { .leads-pipeline { grid-template-columns: 1fr 1fr; } }
+
+  @media (max-width: 760px) {
+    .kanban { grid-template-columns: repeat(2, 1fr); }
+    .stats-bar { grid-template-columns: repeat(3, 1fr); }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .metricas-modal { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .kanban { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+
+
+  /* ═══ MÓDULO MINHA PÁGINA ═══ */
+  .pagina-wrap {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2rem;
+    max-width: 960px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .pagina-wrap { grid-template-columns: 1fr; } }
+
+  /* EDITOR */
+  .pagina-editor { display: flex; flex-direction: column; gap: 1.2rem; }
+  .editor-section {
+    background: var(--branco);
+    border: 1px solid var(--creme-dark);
+    border-radius: 12px;
+    padding: 1.3rem 1.4rem;
+  }
+  .editor-section-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 1rem;
+  }
+  .editor-field { margin-bottom: 0.9rem; }
+  .editor-field:last-child { margin-bottom: 0; }
+  .editor-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--marrom-soft);
+    margin-bottom: 0.3rem;
+  }
+  .editor-input, .editor-textarea {
+    width: 100%;
+    border: 1.5px solid var(--creme-dark);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.84rem;
+    color: var(--marrom);
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--creme);
+  }
+  .editor-input:focus, .editor-textarea:focus { border-color: var(--terra); background: var(--branco); }
+  .editor-textarea { resize: vertical; min-height: 70px; }
+
+  /* FOTO UPLOAD */
+  .foto-upload-area {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .foto-circle {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--creme-dark);
+    border: 2px dashed var(--cinza);
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--cinza);
+    font-size: 1.4rem;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .foto-circle:hover { border-color: var(--terra); }
+  .foto-circle img { width: 100%; height: 100%; object-fit: cover; object-position: center top; position: absolute; }
+  .foto-upload-hint { font-size: 0.76rem; color: var(--cinza); line-height: 1.6; }
+  .foto-upload-hint strong { color: var(--terra); cursor: pointer; }
+  .foto-upload-hint strong:hover { text-decoration: underline; }
+
+  /* LINKS EDITOR */
+  .links-editor-list { display: flex; flex-direction: column; gap: 0.7rem; }
+  .link-editor-card {
+    background: var(--creme);
+    border: 1.5px solid var(--creme-dark);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+  }
+  .link-editor-card.destaque-card { border-color: var(--terra); background: #fdf8f5; }
+  .link-editor-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.7rem;
+    gap: 0.5rem;
+  }
+  .link-editor-card-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--marrom-soft);
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .link-editor-actions { display: flex; gap: 0.3rem; align-items: center; flex-shrink: 0; }
+  .link-editor-fields { display: flex; flex-direction: column; gap: 0.5rem; }
+  .link-editor-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .check-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; color: var(--marrom-soft); margin-top: 0.3rem; }
+
+  /* Preview removida - agora abre em nova aba */
+
+  .btn-save-pagina {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--musgo);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+  .btn-save-pagina:hover { background: var(--musgo-light); }
+  .btn-save-pagina:disabled { opacity: 0.5; cursor: default; }
+
+  /* CROP MODAL para Minha Página */
+  #crop-overlay-pagina {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  #crop-overlay-pagina.hidden { display: none; }
+  #crop-container-pagina {
+    position: relative;
+    width: min(300px, 85vw); height: min(300px, 85vw);
+    border-radius: 50%; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.4);
+    background: #111;
+    touch-action: none;
+  }
+  #crop-img-pagina { position: absolute; transform-origin: 0 0; cursor: grab; user-select: none; -webkit-user-drag: none; }
+  #crop-img-pagina.grabbing { cursor: grabbing; }
+  .crop-hint-p { color: rgba(255,255,255,0.5); font-size: 0.75rem; margin-top: 0.8rem; text-align: center; }
+  .crop-zoom-p { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.8rem; }
+  .crop-zoom-p input[type=range] { width: 140px; accent-color: #C4673A; }
+  .crop-zoom-p span { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+  .crop-actions-p { display: flex; gap: 0.8rem; margin-top: 1rem; }
+  #crop-title-pagina { color: white; font-size: 0.85rem; margin-bottom: 1rem; opacity: 0.8; }
+
+
+  /* Editor de aparência */
+  .radio-group { display: flex; gap: 1rem; }
+  .radio-opt { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--marrom-soft); cursor: pointer; }
+  .radio-opt input { accent-color: var(--terra); }
+
+  .color-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .color-field { flex: 1; min-width: 140px; }
+  .color-input-wrap { display: flex; align-items: center; gap: 0.5rem; }
+  .color-input-wrap input[type=color] { width: 36px; height: 36px; border: none; border-radius: 6px; cursor: pointer; padding: 0; background: none; }
+
+  .font-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+  .font-opt {
+    padding: 0.5rem 0.3rem; border: 1.5px solid var(--creme-dark); border-radius: 6px;
+    background: var(--creme); font-size: 0.78rem; cursor: pointer; color: var(--marrom-soft);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .font-opt:hover { border-color: var(--terra); color: var(--marrom); }
+  .font-opt.active { border-color: var(--terra); color: var(--terra); background: #fdf0ea; font-weight: 500; }
+
+  .btn-style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .btn-style-opt {
+    border: 2px solid var(--creme-dark); border-radius: 8px; background: var(--creme);
+    cursor: pointer; padding: 0.5rem; transition: border-color 0.2s;
+  }
+  .btn-style-opt:hover { border-color: var(--terra); }
+  .btn-style-opt.active { border-color: var(--terra); }
+  .btn-preview {
+    padding: 0.35rem 0.5rem; font-size: 0.7rem; font-weight: 500; color: white;
+    text-align: center; border-radius: inherit;
+  }
+
+
+  /* Nova grade Minha Página */
+  .pagina-nova-grade {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .pagina-nova-grade { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
 
+<!-- ═══ QUIZ APP (público) ═══ -->
 <div id="app">
   <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
   <div id="content">
@@ -90,7 +921,7 @@
 
     <div class="screen" id="screen-question">
       <div class="q-wrap">
-        <p class="q-counter" id="q-counter">Pergunta 1 de 9</p>
+        <p class="q-counter" id="q-counter">Pergunta 1 de 8</p>
         <h2 class="q-title" id="q-title"></h2>
         <p class="q-sub" id="q-sub"></p>
         <div id="q-field"></div>
@@ -119,6 +950,892 @@
   </div>
 </div>
 
+<!-- ═══ ADMIN (privado, atrás de login) ═══ -->
+<div id="admin-page">
+
+  <!-- TOPBAR -->
+  <div class="admin-topbar">
+    <div class="topbar-left">
+      <button class="topbar-back" id="topbar-back" onclick="goToMenu()" title="Voltar ao menu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="topbar-title">Rafaela Ladvig · <span id="topbar-section">Painel</span></div>
+    </div>
+    <div class="topbar-right">
+      <span class="admin-email" id="admin-email"></span>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <!-- MENU CENTRAL -->
+  <div id="admin-menu">
+    <h2 class="menu-greeting">Olá, <em>Rafaela</em> 👋</h2>
+    <p class="menu-sub">O que você quer fazer hoje?</p>
+    <div class="menu-grid">
+
+      <button class="menu-card" onclick="openModule('prospeccao')">
+        <div class="menu-card-icon terra">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="menu-card-title">Prospecção</div>
+        <div class="menu-card-desc">Respostas das prospects e editor de perguntas do quiz</div>
+      </button>
+
+      <button class="menu-card" onclick="openModule('conteudo')">
+        <div class="menu-card-icon verde">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <div class="menu-card-title">Gestão de Conteúdo</div>
+        <div class="menu-card-desc">Kanban, banco de ideias e dashboard</div>
+      </button>
+
+      <button class="menu-card" onclick="openModule('leads')">
+        <div class="menu-card-icon marrom">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <div class="menu-card-title">Gestão de Leads</div>
+        <div class="menu-card-desc">Pipeline com 5 estágios, notas e follow-up</div>
+      </button>
+
+      <button class="menu-card" onclick="openModule('pagina')">
+        <div class="menu-card-icon azul">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="menu-card-title">Minha Página</div>
+        <div class="menu-card-desc">Editor da página pública de links</div>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- MÓDULO: PROSPECÇÃO -->
+  <div class="admin-module" id="module-prospeccao">
+    <div class="admin-tabs">
+      <button class="admin-tab active" id="tab-respostas" onclick="switchTab('respostas')">Respostas</button>
+      <button class="admin-tab" id="tab-perguntas" onclick="switchTab('perguntas')">Perguntas</button>
+    </div>
+
+    <div class="admin-view active" id="view-respostas">
+      <div class="admin-stats">
+        <div class="stat-chip"><strong id="stat-total">0</strong>respostas</div>
+        <div class="stat-chip"><strong id="stat-week">0</strong>esta semana</div>
+      </div>
+      <div class="response-grid" id="response-grid">
+        <div class="empty-state"><span class="loader dark"></span><p>Carregando...</p></div>
+      </div>
+    </div>
+
+    <div class="admin-view" id="view-perguntas">
+      <div class="perguntas-toolbar">
+        <button class="btn-primary" onclick="openPerguntaModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova pergunta
+        </button>
+      </div>
+      <div id="perguntas-list">
+        <div class="empty-state"><span class="loader dark"></span><p>Carregando...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO: GESTÃO DE CONTEÚDO -->
+  <div class="admin-module" id="module-conteudo">
+    <div class="app">
+
+  <div class="header">
+    <div class="header-left">
+      <small>Rafaela Ladvig · Consultoria Financeira</small><p style="font-family:var(--font-title);font-size:22px;font-weight:400;color:var(--verde);letter-spacing:0.03em;margin-top:2px">gestão de conteúdo</p>
+      <p id="summary">carregando...</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span id="sync-status" style="font-size:12px;color:var(--text3)">⏳ sincronizando...</span>
+      <div class="tabs">
+      <button class="tab active" onclick="switchGestaoTab('kanban')"><i class="ti ti-layout-kanban"></i> Produção</button>
+      <button class="tab" onclick="switchGestaoTab('ideias')"><i class="ti ti-bulb"></i> Banco de ideias</button>
+      <button class="tab" onclick="switchGestaoTab('dashboard')"><i class="ti ti-chart-bar"></i> Dashboard</button>
+    </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="s-total">0</div>
+      <div class="stat-label">total do mês</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-fazer" style="color:var(--amber)">0</div>
+      <div class="stat-label">em desenvolvimento</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-prod" style="color:var(--blue)">0</div>
+      <div class="stat-label">conteúdo pronto</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-pronto" style="color:var(--green)">0</div>
+      <div class="stat-label">programados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-postado" style="color:var(--rose)">0</div>
+      <div class="stat-label">postados</div>
+    </div>
+  </div>
+  </div>
+  </div><!-- /module-conteudo -->
+
+  <!-- MÓDULO: GESTÃO DE LEADS -->
+  <div class="admin-module" id="module-leads">
+    <div style="max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem">
+
+      <!-- HEADER -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px">
+        <div>
+          <small style="font-size:11px;color:var(--bege);text-transform:uppercase;letter-spacing:0.12em;display:block;margin-bottom:2px">Rafaela Ladvig · Consultoria Financeira</small>
+          <p style="font-family:var(--font-title);font-size:22px;font-weight:400;color:var(--verde);letter-spacing:0.03em">gestão de leads</p>
+        </div>
+        <button class="btn-add-idea" onclick="openLeadModal()"><i class="ti ti-plus"></i> novo lead</button>
+      </div>
+
+      <!-- STATS -->
+      <div class="leads-stats" style="margin-bottom:1.5rem">
+        <div class="lead-stat"><div class="lead-stat-num" id="ls-total">0</div><div class="lead-stat-label">total</div></div>
+        <div class="lead-stat"><div class="lead-stat-num" id="ls-conversa" style="color:var(--verde)">0</div><div class="lead-stat-label">em conversa</div></div>
+        <div class="lead-stat"><div class="lead-stat-num" id="ls-proposta" style="color:var(--terracota)">0</div><div class="lead-stat-label">proposta enviada</div></div>
+        <div class="lead-stat"><div class="lead-stat-num" id="ls-cliente" style="color:#3B6B3C">0</div><div class="lead-stat-label">clientes</div></div>
+        <div class="lead-stat"><div class="lead-stat-num" id="ls-taxa" style="color:var(--marrom)">0%</div><div class="lead-stat-label">taxa de conversão</div></div>
+      </div>
+
+      <!-- PIPELINE KANBAN -->
+      <div class="leads-pipeline">
+        <div class="lead-col">
+          <div class="lead-col-header">
+            <span class="lead-col-title"><span class="dot" style="background:var(--bege)"></span> Novo</span>
+            <span class="lead-col-count" id="lc-novo">0</span>
+          </div>
+          <div id="lcol-novo"></div>
+          <button class="add-btn" onclick="openLeadModal('novo')"><i class="ti ti-plus"></i> adicionar</button>
+        </div>
+        <div class="lead-col">
+          <div class="lead-col-header">
+            <span class="lead-col-title"><span class="dot" style="background:var(--terracota)"></span> Em conversa</span>
+            <span class="lead-col-count" id="lc-conversa">0</span>
+          </div>
+          <div id="lcol-conversa"></div>
+          <button class="add-btn" onclick="openLeadModal('conversa')"><i class="ti ti-plus"></i> adicionar</button>
+        </div>
+        <div class="lead-col">
+          <div class="lead-col-header">
+            <span class="lead-col-title"><span class="dot" style="background:var(--verde)"></span> Proposta enviada</span>
+            <span class="lead-col-count" id="lc-proposta">0</span>
+          </div>
+          <div id="lcol-proposta"></div>
+          <button class="add-btn" onclick="openLeadModal('proposta')"><i class="ti ti-plus"></i> adicionar</button>
+        </div>
+        <div class="lead-col" style="background:var(--verde-light)">
+          <div class="lead-col-header">
+            <span class="lead-col-title"><span class="dot" style="background:#3B6B3C"></span> Cliente</span>
+            <span class="lead-col-count" id="lc-cliente">0</span>
+          </div>
+          <div id="lcol-cliente"></div>
+          <button class="add-btn" onclick="openLeadModal('cliente')"><i class="ti ti-plus"></i> adicionar</button>
+        </div>
+        <div class="lead-col" style="background:#FAF0EE">
+          <div class="lead-col-header">
+            <span class="lead-col-title"><span class="dot" style="background:#C0392B"></span> Perdido</span>
+            <span class="lead-col-count" id="lc-perdido">0</span>
+          </div>
+          <div id="lcol-perdido"></div>
+          <button class="add-btn" onclick="openLeadModal('perdido')"><i class="ti ti-plus"></i> adicionar</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- MÓDULO: MINHA PÁGINA -->
+  <div class="admin-module" id="module-pagina">
+    <div style="max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem">
+
+      <div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+        <div>
+          <small style="font-size:11px;color:var(--cinza);text-transform:uppercase;letter-spacing:0.12em;display:block;margin-bottom:2px">Rafaela Ladvig · Consultoria Financeira</small>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--musgo);letter-spacing:0.03em">minha página</p>
+        </div>
+        <button class="btn-primary" onclick="previewPagina()" style="gap:0.5rem">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver prévia
+        </button>
+      </div>
+
+      <!-- GRADE: IDENTIDADE+APARÊNCIA | LINKS -->
+      <div class="pagina-nova-grade">
+
+        <!-- COLUNA ESQUERDA: IDENTIDADE + APARÊNCIA -->
+        <div style="display:flex;flex-direction:column;gap:1.2rem">
+
+          <!-- IDENTIDADE -->
+          <div class="editor-section">
+            <div class="editor-section-title">Identidade</div>
+            <div class="editor-field">
+              <label class="editor-label">Foto de perfil</label>
+              <div class="foto-upload-area">
+                <div class="foto-circle" id="pagina-foto-circle" onclick="document.getElementById('pagina-foto-input').click()">
+                  <img id="pagina-foto-img" style="display:none" alt="foto">
+                  <span id="pagina-foto-placeholder">📷</span>
+                </div>
+                <div class="foto-upload-hint">
+                  <strong onclick="document.getElementById('pagina-foto-input').click()">Clique para enviar</strong> uma foto.<br>
+                  Você poderá enquadrar e recortar em círculo.
+                </div>
+              </div>
+              <input type="file" id="pagina-foto-input" accept="image/*" style="display:none">
+            </div>
+            <div class="editor-field">
+              <label class="editor-label">Nome</label>
+              <input class="editor-input" id="pg-nome" value="Rafaela Ladvig" oninput="updatePreview()">
+            </div>
+            <div class="editor-field">
+              <label class="editor-label">@ Instagram</label>
+              <input class="editor-input" id="pg-handle" value="@eurafafinancas" oninput="updatePreview()">
+            </div>
+            <div class="editor-field">
+              <label class="editor-label">Bio</label>
+              <textarea class="editor-textarea" id="pg-bio" oninput="updatePreview()">Consultora financeira para mulheres empreendedoras que faturam bem mas ainda não se sentem donas do próprio dinheiro.</textarea>
+            </div>
+          </div>
+
+          <!-- APARÊNCIA -->
+          <div class="editor-section">
+            <div class="editor-section-title">Aparência</div>
+
+            <div class="editor-field">
+              <label class="editor-label">Tipo de fundo</label>
+              <div class="radio-group">
+                <label class="radio-opt"><input type="radio" name="bg-tipo" value="solido" checked onchange="onBgTipoChange()"><span>Cor sólida</span></label>
+                <label class="radio-opt"><input type="radio" name="bg-tipo" value="degradê" onchange="onBgTipoChange()"><span>Degradê</span></label>
+              </div>
+            </div>
+
+            <div class="editor-field">
+              <div class="color-row">
+                <div class="color-field">
+                  <label class="editor-label" id="bg-cor1-label">Cor do fundo</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="pg-bg-cor1" value="#3D5A3E" oninput="syncColor('pg-bg-cor1','pg-bg-cor1-hex')">
+                    <input class="editor-input" id="pg-bg-cor1-hex" value="#3D5A3E" oninput="syncColorHex('pg-bg-cor1','pg-bg-cor1-hex')">
+                  </div>
+                </div>
+                <div class="color-field" id="bg-cor2-wrap" style="display:none">
+                  <label class="editor-label">Segunda cor</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="pg-bg-cor2" value="#C4673A" oninput="syncColor('pg-bg-cor2','pg-bg-cor2-hex')">
+                    <input class="editor-input" id="pg-bg-cor2-hex" value="#C4673A" oninput="syncColorHex('pg-bg-cor2','pg-bg-cor2-hex')">
+                  </div>
+                </div>
+              </div>
+              <div id="degradê-dir-wrap" style="display:none;margin-top:0.6rem">
+                <label class="editor-label">Direção</label>
+                <select class="editor-input" id="pg-degradê-dir" onchange="updatePreview()">
+                  <option value="to bottom">↓ Cima para baixo</option>
+                  <option value="to right">→ Esquerda para direita</option>
+                  <option value="135deg">↘ Diagonal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="editor-field">
+              <label class="editor-label">Cor do texto</label>
+              <div class="color-input-wrap">
+                <input type="color" id="pg-txt-cor" value="#F9F5F0" oninput="syncColor('pg-txt-cor','pg-txt-cor-hex')">
+                <input class="editor-input" id="pg-txt-cor-hex" value="#F9F5F0" oninput="syncColorHex('pg-txt-cor','pg-txt-cor-hex')">
+              </div>
+            </div>
+
+            <div class="editor-field">
+              <label class="editor-label">Fonte</label>
+              <div class="font-grid">
+                <button class="font-opt active" onclick="selectFont('Poppins',this)" style="font-family:'Poppins',sans-serif">Poppins</button>
+                <button class="font-opt" onclick="selectFont('Cormorant Garamond',this)" style="font-family:'Cormorant Garamond',serif">Cormorant</button>
+                <button class="font-opt" onclick="selectFont('Georgia',this)" style="font-family:Georgia,serif">Georgia</button>
+                <button class="font-opt" onclick="selectFont('monospace',this)" style="font-family:monospace">Mono</button>
+              </div>
+            </div>
+
+            <div class="editor-field">
+              <label class="editor-label">Estilo dos botões</label>
+              <div class="btn-style-grid">
+                <button class="btn-style-opt active" onclick="selectBtnStyle('solido',this)">
+                  <div class="btn-preview" style="background:#3D5A3E">Sólido</div>
+                </button>
+                <button class="btn-style-opt" onclick="selectBtnStyle('outline',this)">
+                  <div class="btn-preview" style="background:transparent;border:2px solid #3D5A3E;color:#3D5A3E">Outline</div>
+                </button>
+                <button class="btn-style-opt" onclick="selectBtnStyle('sombra',this)">
+                  <div class="btn-preview" style="background:#3D5A3E;box-shadow:4px 4px 0 rgba(0,0,0,0.3)">Sombra</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-field">
+              <label class="editor-label">Formato dos botões</label>
+              <div class="btn-style-grid">
+                <button class="btn-style-opt active" onclick="selectBtnRadius('0px',this)">
+                  <div class="btn-preview" style="background:#3D5A3E;border-radius:0">Quadrado</div>
+                </button>
+                <button class="btn-style-opt" onclick="selectBtnRadius('8px',this)">
+                  <div class="btn-preview" style="background:#3D5A3E;border-radius:8px">Arredondado</div>
+                </button>
+                <button class="btn-style-opt" onclick="selectBtnRadius('100px',this)">
+                  <div class="btn-preview" style="background:#3D5A3E;border-radius:100px">Pill</div>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div><!-- /coluna esquerda -->
+
+        <!-- COLUNA DIREITA: LINKS + SALVAR -->
+        <div style="display:flex;flex-direction:column;gap:1.2rem">
+
+          <!-- LINKS -->
+          <div class="editor-section">
+            <div class="editor-section-title">Links</div>
+            <div class="links-editor-list" id="links-editor-list"></div>
+            <button class="btn-secondary" style="width:100%;justify-content:center;margin-top:0.8rem" onclick="addLinkEditor()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Adicionar link
+            </button>
+          </div>
+
+          <!-- SALVAR -->
+          <button class="btn-save-pagina" id="btn-save-pagina" onclick="savePagina()">Salvar e publicar</button>
+          <p id="pagina-save-status" style="text-align:center;font-size:0.76rem;color:var(--cinza);margin-top:0.5rem;display:none"></p>
+
+        </div><!-- /coluna direita -->
+
+      </div><!-- /grade -->
+    </div>
+  </div>
+
+
+  <!-- CROP MODAL MINHA PÁGINA -->
+  <div id="crop-overlay-pagina" class="hidden">
+    <p id="crop-title-pagina">Arraste e ajuste o zoom para enquadrar</p>
+    <div id="crop-container-pagina">
+      <img id="crop-img-pagina" alt="">
+    </div>
+    <div class="crop-zoom-p">
+      <span>🔍</span>
+      <input type="range" id="crop-zoom-pagina" min="0.5" max="3" step="0.01" value="1">
+      <span>Zoom</span>
+    </div>
+    <p class="crop-hint-p">Arraste · pellizque para zoom no celular</p>
+    <div class="crop-actions-p">
+      <button class="crop-btn cancel" onclick="cancelCropPagina()">Cancelar</button>
+      <button class="crop-btn confirm" onclick="confirmCropPagina()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS DA GESTÃO DE CONTEÚDO (fora do módulo para position:fixed funcionar) -->
+<!-- ===== MODAL CONTEÚDO ===== -->
+<div class="backdrop" id="modal-card">
+  <div class="modal">
+    <h3 id="card-modal-title">novo conteúdo</h3>
+
+    <!-- BLOCO BÁSICO -->
+    <div class="form-group">
+      <label>título / tema</label>
+      <input type="text" id="in-titulo" placeholder="ex: como calcular preço justo na manicure" />
+    </div>
+    <div class="form-group">
+      <label>estilo do conteúdo</label>
+      <select id="in-estilo" onchange="toggleEstiloOutro()">
+        <option value="">— selecione —</option>
+        <option value="lofi">Lo-fi</option>
+        <option value="broll">B-roll</option>
+        <option value="problema-solucao">Problema e solução</option>
+        <option value="outro">Outro</option>
+      </select>
+      <input type="text" id="in-estilo-outro" placeholder="descreva o estilo..." style="display:none;margin-top:8px" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>formato</label>
+        <select id="in-formato">
+          <option>Reels</option>
+          <option>Carrossel</option>
+          <option>Stories</option>
+          <option>Post estático</option>
+          <option>TikTok</option>
+          <option>Lives</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>data prevista</label>
+        <input type="date" id="in-data" />
+      </div>
+    </div>
+
+    <!-- DESENVOLVIMENTO -->
+    <div class="modal-section">
+      <div class="modal-section-title"><i class="ti ti-pencil" style="font-size:13px"></i> desenvolvimento</div>
+      <div class="form-group">
+        <label>roteiro / desenvolvimento do post</label>
+        <textarea id="in-obs" placeholder="gancho, estrutura do conteúdo, referências, call to action, hashtags..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>legenda</label>
+        <textarea id="in-legenda" class="legenda" placeholder="Escreva aqui a legenda completa que vai no post..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>hashtags</label>
+        <input type="text" id="in-hashtags" placeholder="#financas #empreendedora #manicure..." />
+      </div>
+    </div>
+
+    <!-- OBJETIVO (aparece em todas as fases) -->
+    <div class="modal-section" id="section-objetivo">
+      <div class="modal-section-title"><i class="ti ti-target" style="font-size:13px"></i> objetivo do post</div>
+      <div class="form-group">
+        <label>foco principal</label>
+        <select id="in-obj-foco">
+          <option value="">— selecione —</option>
+          <option value="seguidores">Ganhar seguidores</option>
+          <option value="alcance">Ampliar alcance</option>
+          <option value="engajamento">Engajamento geral</option>
+          <option value="vendas">Gerar vendas / leads</option>
+          <option value="autoridade">Construir autoridade</option>
+          <option value="salvar">Conteúdo para salvar</option>
+          <option value="compartilhar">Conteúdo para compartilhar</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS + METAS (só aparece quando status = postado) -->
+    <div class="modal-section" id="section-metricas" style="display:none">
+      <div class="modal-section-title"><i class="ti ti-chart-bar" style="font-size:13px"></i> metas e métricas</div>
+      <p class="metrica-hint">Defina as metas e preencha os resultados após publicar</p>
+      <div class="obj-grid" style="margin-bottom:14px">
+        <div class="form-group">
+          <label>meta visualizações</label>
+          <input type="number" id="o-views" placeholder="ex: 5000" min="0" />
+        </div>
+        <div class="form-group">
+          <label>meta curtidas</label>
+          <input type="number" id="o-curtidas" placeholder="ex: 200" min="0" />
+        </div>
+        <div class="form-group">
+          <label>meta comentários</label>
+          <input type="number" id="o-comentarios" placeholder="ex: 30" min="0" />
+        </div>
+        <div class="form-group">
+          <label>meta salvamentos</label>
+          <input type="number" id="o-saves" placeholder="ex: 100" min="0" />
+        </div>
+        <div class="form-group">
+          <label>meta compartilh.</label>
+          <input type="number" id="o-shares" placeholder="ex: 50" min="0" />
+        </div>
+        <div class="form-group">
+          <label>meta seguidores</label>
+          <input type="number" id="o-seguidores" placeholder="ex: 20" min="0" />
+        </div>
+      </div>
+      <div class="modal-section-title"><i class="ti ti-chart-dots" style="font-size:13px"></i> resultados reais</div>
+      <div class="metricas-modal">
+        <div class="form-group">
+          <label>visualizações</label>
+          <input type="number" id="m-views" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>alcance</label>
+          <input type="number" id="m-alcance" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>curtidas</label>
+          <input type="number" id="m-curtidas" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>comentários</label>
+          <input type="number" id="m-comentarios" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>compartilhamentos</label>
+          <input type="number" id="m-shares" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>salvamentos</label>
+          <input type="number" id="m-saves" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>novos seguidores</label>
+          <input type="number" id="m-seguidores" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>cliques no link</label>
+          <input type="number" id="m-cliques" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>visitas ao perfil</label>
+          <input type="number" id="m-visitas" placeholder="0" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCardModal()">cancelar</button>
+      <button class="btn-primary" onclick="saveCard()">salvar</button>
+    </div>
+  </div>
+</div>
+
+  <!-- DASHBOARD -->
+  <div id="view-dashboard" class="view">
+    <div class="dash-wrap">
+      <div class="dash-period-row">
+        <h2><i class="ti ti-chart-bar" style="color:var(--purple)"></i> Dashboard</h2>
+        <div class="dash-period-btns">
+          <button class="dash-period-btn active" onclick="setDashPeriod(30,this)">30 dias</button>
+          <button class="dash-period-btn" onclick="setDashPeriod(60,this)">60 dias</button>
+          <button class="dash-period-btn" onclick="setDashPeriod(90,this)">90 dias</button>
+        </div>
+      </div>
+
+      <!-- Bloco 1: Números gerais -->
+      <div class="dash-block">
+        <div class="dash-block-title"><i class="ti ti-activity"></i> visão geral</div>
+        <div class="dash-nums" id="dash-nums"></div>
+      </div>
+
+      <!-- Bloco 2: Formatos e focos lado a lado -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-layout-grid"></i> formatos mais usados</div>
+          <div id="dash-fmt-rows"></div>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-target"></i> foco dos posts</div>
+          <div id="dash-foco-rows"></div>
+        </div>
+      </div>
+
+      <!-- Bloco 3: Top 5 visualizações -->
+      <div class="dash-block" style="margin-top:14px">
+        <div class="dash-block-title"><i class="ti ti-eye"></i> top 5 — visualizações</div>
+        <div id="dash-top-views"></div>
+      </div>
+
+      <!-- Bloco 4: Top 5 curtidas e salvamentos -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-heart"></i> top 5 — curtidas</div>
+          <div id="dash-top-curtidas"></div>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-bookmark"></i> top 5 — salvamentos</div>
+          <div id="dash-top-saves"></div>
+        </div>
+      </div>
+
+      <!-- Bloco 5: Top 5 compartilhamentos e seguidores -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-share"></i> top 5 — compartilhamentos</div>
+          <div id="dash-top-shares"></div>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-title"><i class="ti ti-users"></i> top 5 — seguidores gerados</div>
+          <div id="dash-top-seguidores"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+<div class="backdrop" id="modal-view">
+  <div class="modal" style="max-width:560px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:1.25rem">
+      <div>
+        <div id="view-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+        <h3 id="view-titulo" style="margin-bottom:0;font-size:18px"></h3>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn-cancel" id="view-edit-btn" onclick="switchToEdit()"><i class="ti ti-pencil"></i> editar</button>
+        <button class="del-btn" onclick="closeViewModal()" style="font-size:18px;padding:4px 6px"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+
+    <div id="view-foco-row" style="display:none;margin-bottom:12px"></div>
+
+    <div id="view-obs-block" style="display:none">
+      <div class="modal-section-title" style="margin-bottom:8px"><i class="ti ti-pencil" style="font-size:13px"></i> roteiro / desenvolvimento</div>
+      <div id="view-obs" style="font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap;background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:14px"></div>
+    </div>
+
+    <div id="view-legenda-block" style="display:none">
+      <div class="modal-section-title" style="margin-bottom:8px"><i class="ti ti-align-left" style="font-size:13px"></i> legenda</div>
+      <div id="view-legenda" style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:14px;border-left:3px solid var(--verde)"></div>
+    </div>
+
+    <div id="view-hashtags-block" style="display:none">
+      <div class="modal-section-title" style="margin-bottom:8px"><i class="ti ti-hash" style="font-size:13px"></i> hashtags</div>
+      <div id="view-hashtags" style="font-size:12px;color:var(--verde);line-height:1.8;background:var(--verde-light);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;cursor:pointer" title="clique para copiar" onclick="copyHashtags()"></div>
+    </div>
+
+    <div id="view-metricas-block" style="display:none">
+      <div class="modal-section-title" style="margin-bottom:8px"><i class="ti ti-chart-bar" style="font-size:13px"></i> métricas</div>
+      <div id="view-metricas-grid" class="comp-grid"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:8px">
+      <div id="view-move-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <button class="del-btn" id="view-del-btn" style="font-size:13px;padding:4px 8px;display:flex;align-items:center;gap:4px"><i class="ti ti-trash"></i> excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL LEAD — FORMULÁRIO ===== -->
+<div class="backdrop" id="modal-lead">
+  <div class="modal" style="max-width:500px">
+    <h3 id="lead-modal-title">novo lead</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>nome</label>
+        <input type="text" id="l-nome" placeholder="Nome completo" />
+      </div>
+      <div class="form-group">
+        <label>whatsapp</label>
+        <input type="text" id="l-whats" placeholder="(00) 00000-0000" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>e-mail (opcional)</label>
+      <input type="text" id="l-email" placeholder="email@exemplo.com" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>serviço de interesse</label>
+        <select id="l-servico">
+          <option value="">— selecione —</option>
+          <option>Lucrei — Plano Pessoal</option>
+          <option>Lucrei — Plano Empreendedora</option>
+          <option>Consultoria financeira</option>
+          <option>Mentoria</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>temperatura</label>
+        <select id="l-temp">
+          <option value="morno">Morno</option>
+          <option value="quente">Quente 🔥</option>
+          <option value="frio">Frio</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>origem</label>
+        <select id="l-origem">
+          <option value="">— selecione —</option>
+          <option>Instagram — Reels</option>
+          <option>Instagram — Carrossel</option>
+          <option>Instagram — Stories</option>
+          <option>Instagram — Bio</option>
+          <option>TikTok</option>
+          <option>Indicação</option>
+          <option>WhatsApp</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>próximo follow-up</label>
+        <input type="date" id="l-followup" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>anotações</label>
+      <textarea id="l-notas" placeholder="Contexto, objeções, próximo passo..."></textarea>
+    </div>
+    <input type="hidden" id="l-status-hidden" value="novo">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeLeadModal()">cancelar</button>
+      <button class="btn-primary" onclick="saveLead()">salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL LEAD — VISUALIZAÇÃO ===== -->
+<div class="backdrop" id="modal-lead-view">
+  <div class="modal" style="max-width:500px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:1rem">
+      <div>
+        <div id="lv-temp-badge" style="margin-bottom:6px"></div>
+        <h3 id="lv-nome" style="margin-bottom:0"></h3>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn-cancel" onclick="switchToLeadEdit()" style="padding:6px 12px;font-size:12px"><i class="ti ti-pencil"></i> editar</button>
+        <button class="del-btn" onclick="closeLeadViewModal()" style="font-size:18px;padding:4px 6px"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="lead-view-section"><div class="lead-view-label">whatsapp</div><div class="lead-view-value" id="lv-whats">—</div></div>
+      <div class="lead-view-section"><div class="lead-view-label">e-mail</div><div class="lead-view-value" id="lv-email">—</div></div>
+      <div class="lead-view-section"><div class="lead-view-label">serviço</div><div class="lead-view-value" id="lv-servico">—</div></div>
+      <div class="lead-view-section"><div class="lead-view-label">origem</div><div class="lead-view-value" id="lv-origem">—</div></div>
+      <div class="lead-view-section"><div class="lead-view-label">follow-up</div><div class="lead-view-value" id="lv-followup">—</div></div>
+      <div class="lead-view-section"><div class="lead-view-label">status</div><div class="lead-view-value" id="lv-status">—</div></div>
+    </div>
+
+    <div id="lv-notas-block" style="display:none;margin-bottom:14px">
+      <div class="lead-view-label" style="margin-bottom:6px">anotações</div>
+      <div id="lv-notas" style="font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap;background:var(--surface2);border-radius:var(--radius);padding:12px"></div>
+    </div>
+
+    <!-- Adicionar anotação rápida -->
+    <div class="modal-section">
+      <div class="modal-section-title"><i class="ti ti-message" style="font-size:12px"></i> adicionar anotação</div>
+      <textarea id="lv-nova-nota" placeholder="Registre o que conversou, objeções, próximo passo..." style="min-height:60px"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px">
+        <button class="btn-primary" onclick="addLeadNota()" style="font-size:12px;padding:6px 14px">registrar</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:8px">
+      <div id="lv-move-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <button class="del-btn" id="lv-del-btn" style="font-size:13px;display:flex;align-items:center;gap:4px"><i class="ti ti-trash"></i> excluir</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="backdrop" id="modal-meta">
+  <div class="modal" style="max-width:320px">
+    <h3>meta mensal de posts</h3>
+    <div class="form-group">
+      <label>quantos posts por mês?</label>
+      <input type="number" id="meta-input" min="1" max="30" placeholder="ex: 5" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeMetaModal()">cancelar</button>
+      <button class="btn-primary" onclick="saveMeta()">salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL IDEIA ===== -->
+<div class="backdrop" id="modal-ideia">
+  <div class="modal">
+    <h3>nova ideia</h3>
+    <div class="form-group">
+      <label>ideia / tema</label>
+      <input type="text" id="idea-in-titulo" placeholder="ex: série sobre precificação para manicures" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>categoria</label>
+        <select id="idea-in-cat">
+          <option value="financas">Finanças</option>
+          <option value="cases">Cases</option>
+          <option value="dicas">Dicas</option>
+          <option value="motivacao">Motivação</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>formato sugerido</label>
+        <select id="idea-in-fmt">
+          <option>Reels</option>
+          <option>Carrossel</option>
+          <option>Stories</option>
+          <option>Post estático</option>
+          <option>TikTok</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>anotações / referências</label>
+      <textarea id="idea-in-note" placeholder="o que inspirou, gancho, fontes, referências..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeIdeaModal()">cancelar</button>
+      <button class="btn-primary" onclick="saveIdea()">salvar ideia</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="login-overlay" class="hidden">
+  <div class="login-box">
+    <p class="login-title">Área restrita</p>
+    <p class="login-sub">Entre com seu e-mail e senha</p>
+    <input class="login-input" type="email" id="login-email" placeholder="seu@email.com" autocomplete="username">
+    <input class="login-input" type="password" id="login-password" placeholder="Senha" autocomplete="current-password">
+    <p class="login-error" id="login-error">E-mail ou senha incorretos.</p>
+    <button class="btn-primary" id="btn-login" style="width:100%;justify-content:center" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- PERGUNTA EDIT MODAL -->
+<div id="pergunta-modal-overlay" class="hidden">
+  <div class="pergunta-modal">
+    <h3 id="pergunta-modal-title">Nova pergunta</h3>
+    <input type="hidden" id="pg-id">
+
+    <div class="field-group">
+      <label class="field-label">Pergunta (título)</label>
+      <input class="field-input" id="pg-titulo" placeholder="Ex: Qual é o seu nome?">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Texto de apoio (opcional)</label>
+      <input class="field-input" id="pg-subtitulo" placeholder="Ex: Pode ser só o primeiro nome">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Identificador do campo</label>
+      <input class="field-input" id="pg-campo-id" placeholder="Ex: nome (sem espaços ou acentos)">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tipo de resposta</label>
+      <select class="field-select" id="pg-tipo" onchange="onTipoChange()">
+        <option value="text">Texto curto</option>
+        <option value="tel">Telefone / WhatsApp</option>
+        <option value="textarea">Texto longo</option>
+        <option value="choice">Escolha única</option>
+        <option value="choice-other">Escolha única + opção "outro"</option>
+        <option value="multi">Múltipla escolha</option>
+      </select>
+    </div>
+
+    <div class="field-group" id="pg-placeholder-group">
+      <label class="field-label">Texto de exemplo (placeholder)</label>
+      <input class="field-input" id="pg-placeholder" placeholder="Ex: Seu nome">
+    </div>
+
+    <div class="field-group" id="pg-opcoes-group" style="display:none">
+      <label class="field-label">Opções</label>
+      <div class="opcoes-list" id="pg-opcoes-list"></div>
+      <button class="btn-add-opcao" onclick="addOpcaoField()">+ adicionar opção</button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-checkbox-row">
+        <input type="checkbox" id="pg-obrigatoria" checked>
+        Pergunta obrigatória
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closePerguntaModal()">Cancelar</button>
+      <button class="btn-primary" id="btn-save-pergunta" onclick="savePergunta()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://ceqvwrzyqjpxvekapqto.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcXZ3cnp5cWpweHZla2FwcXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDU1MDUsImV4cCI6MjA5NzgyMTUwNX0.IJZlL7UT07KHHDRMpkkMShWIVQfQgcbZjSxWtpF3VvU';
@@ -144,6 +1861,42 @@ let questions = [];
 let current = 0;
 let answers = {};
 
+// ── RASTREAMENTO ANÔNIMO ──────────────────────────────────
+const _rastrSessao = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+let _rastrId = null;
+const _SB_R = 'https://ceqvwrzyqjpxvekapqto.supabase.co';
+const _SB_K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcXZ3cnp5cWpweHZla2FwcXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDU1MDUsImV4cCI6MjA5NzgyMTUwNX0.IJZlL7UT07KHHDRMpkkMShWIVQfQgcbZjSxWtpF3VvU';
+
+async function _registrar(status, etapa, dados) {
+  try {
+    const body = {
+      sessao_id: _rastrSessao,
+      status,
+      etapa: etapa || 0,
+      dados: dados || {},
+      updated_at: new Date().toISOString()
+    };
+    if (_rastrId) {
+      await fetch(_SB_R+'/rest/v1/prospeccao_acessos?id=eq.'+_rastrId, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json','apikey':_SB_K,'Authorization':'Bearer '+_SB_K,'Prefer':'return=minimal'},
+        body: JSON.stringify(body)
+      });
+    } else {
+      body.id = _rastrSessao;
+      const r = await fetch(_SB_R+'/rest/v1/prospeccao_acessos', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':_SB_K,'Authorization':'Bearer '+_SB_K,'Prefer':'return=minimal'},
+        body: JSON.stringify(body)
+      });
+      if (r.ok || r.status === 409) _rastrId = _rastrSessao;
+    }
+  } catch(e) { /* silencioso */ }
+}
+
+// Registrar visita assim que a página carrega
+window.addEventListener('load', () => _registrar('visitou', 0, {}));
+
 async function startQuiz() {
   const btn = document.getElementById('btn-start');
   const originalHTML = btn.innerHTML;
@@ -154,6 +1907,9 @@ async function startQuiz() {
 
   btn.disabled = false;
   btn.innerHTML = originalHTML;
+
+  // Registrar que iniciou o quiz
+  _registrar('iniciou', 0, {});
 
   if (questions.length === 0) {
     alert('Não foi possível carregar as perguntas agora. Verifique sua conexão e tente novamente.');
@@ -350,6 +2106,8 @@ function goNext() {
   if (current < questions.length - 1) {
     current++;
     showQuestion(current);
+    // Salvar progresso parcial silenciosamente
+    _registrar('iniciou', current, Object.assign({}, answers));
   } else {
     submitAnswers();
   }
@@ -394,6 +2152,8 @@ async function submitAnswers() {
     return;
   }
 
+  // Marcar como completou
+  _registrar('completou', questions.length, Object.assign({}, answers));
   document.getElementById('progress-bar').style.width = '100%';
   transitionTo('screen-done');
 }
@@ -410,6 +2170,1949 @@ function transitionTo(id) {
 document.addEventListener('keydown', e => {
   if (currentScreen === 'screen-question' && e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') goNext();
 });
+
+async function openAdmin() {
+  // Esconder quiz e mostrar admin
+  document.getElementById('app').style.display = 'none';
+  document.body.style.overflow = 'auto';
+  const adminPage = document.getElementById('admin-page');
+  adminPage.classList.add('visible');
+  adminPage.style.display = 'block';
+
+  const sb = await waitForSupabase();
+  if (!sb) {
+    document.getElementById('login-overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('login-email').focus(), 200);
+    return;
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    onLoggedIn(session.user);
+  } else {
+    document.getElementById('login-overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('login-email').focus(), 200);
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('btn-login');
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  if (!email || !password) {
+    errEl.textContent = 'Preencha e-mail e senha.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>';
+
+  const sb = await waitForSupabase();
+  if (!sb) {
+    errEl.textContent = 'Não foi possível conectar. Verifique sua internet e tente novamente.';
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = 'Entrar';
+    return;
+  }
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.innerHTML = 'Entrar';
+
+  if (error || !data.user) {
+    errEl.textContent = 'E-mail ou senha incorretos.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  onLoggedIn(data.user);
+}
+
+function onLoggedIn(user) {
+  document.getElementById('login-overlay').classList.add('hidden');
+  document.getElementById('admin-email').textContent = user.email || '';
+  showMenu();
+}
+
+function showMenu() {
+  document.getElementById('admin-menu').style.display = 'block';
+  document.querySelectorAll('.admin-module').forEach(m => m.classList.remove('active'));
+  document.getElementById('topbar-back').classList.remove('visible');
+  document.getElementById('topbar-section').textContent = 'Painel';
+}
+
+function goToMenu() {
+  showMenu();
+}
+
+function openModule(name) {
+  document.getElementById('admin-menu').style.display = 'none';
+  document.querySelectorAll('.admin-module').forEach(m => m.classList.remove('active'));
+  const mod = document.getElementById('module-' + name);
+  if (mod) mod.classList.add('active');
+  document.getElementById('topbar-back').classList.add('visible');
+  const titles = { prospeccao: 'Prospecção', conteudo: 'Gestão de Conteúdo', leads: 'Leads', pagina: 'Minha Página' };
+  document.getElementById('topbar-section').textContent = titles[name] || name;
+  if (name === 'prospeccao') switchTab('respostas');
+  if (name === 'conteudo') initGestao();
+  if (name === 'leads') initLeads();
+  if (name === 'pagina') initPagina();
+}
+
+async function logout() {
+  const sb = getSupabase();
+  if (sb) await sb.auth.signOut();
+  document.getElementById('login-overlay').classList.remove('hidden');
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+  setTimeout(() => document.getElementById('login-email').focus(), 100);
+}
+
+document.getElementById('login-password')?.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('login-email')?.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('login-password').focus(); });
+
+function switchTab(tab) {
+  document.getElementById('tab-respostas').classList.toggle('active', tab === 'respostas');
+  document.getElementById('tab-perguntas').classList.toggle('active', tab === 'perguntas');
+  document.getElementById('view-respostas').classList.toggle('active', tab === 'respostas');
+  document.getElementById('view-perguntas').classList.toggle('active', tab === 'perguntas');
+  if (tab === 'respostas') renderRespostas();
+  if (tab === 'perguntas') renderPerguntasList();
+}
+
+async function getAllRespostas() {
+  const sb = getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from('prospeccao')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) {
+    console.error('Erro ao buscar respostas:', error);
+    return [];
+  }
+  return data || [];
+}
+
+async function renderRespostas() {
+  const grid = document.getElementById('response-grid');
+  grid.innerHTML = `<div class="empty-state"><span class="loader dark"></span><p>Carregando respostas...</p></div>`;
+
+  const all = await getAllRespostas();
+
+  document.getElementById('stat-total').textContent = all.length;
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const week = all.filter(r => new Date(r.created_at).getTime() > oneWeekAgo).length;
+  document.getElementById('stat-week').textContent = week;
+
+  if (all.length === 0) {
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#bfb9b2" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <p>Nenhuma resposta ainda.<br>Compartilhe o link e aguarde! 🌱</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  all.forEach(r => {
+    const date = new Date(r.created_at).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+    const dores = Array.isArray(r.maior_dor) ? r.maior_dor.join(', ') : r.maior_dor || '—';
+    const waNum = (r.whatsapp || '').replace(/\D/g, '');
+    const card = document.createElement('div');
+    card.className = 'response-card';
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-name">${r.nome || 'Sem nome'}</span>
+        <span class="card-date">${date}</span>
+      </div>
+      <div class="card-meta">
+        ${r.profissao ? `<span class="tag">${r.profissao}</span>` : ''}
+        ${r.faturamento ? `<span class="tag terra">${r.faturamento}</span>` : ''}
+        ${r.investimento ? `<span class="tag musgo">${r.investimento}</span>` : ''}
+      </div>
+      <div class="card-detail">
+        <div class="detail-row"><span class="detail-label">WhatsApp</span><span class="detail-value">${r.whatsapp || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Profissão</span><span class="detail-value">${r.profissao || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Faturamento</span><span class="detail-value">${r.faturamento || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Tempo no negócio</span><span class="detail-value">${r.tempo || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Investimento</span><span class="detail-value">${r.investimento || '—'}</span></div>
+        <div class="detail-row"><span class="detail-label">Maiores dores</span><span class="detail-value">${dores}</span></div>
+        ${r.instagram ? `<div class="detail-row"><span class="detail-label">Instagram</span><span class="detail-value"><a href="https://instagram.com/${r.instagram.replace('@','')}" target="_blank" style="color:var(--terra);text-decoration:none">${r.instagram}</a></span></div>` : ''}
+        ${r.mensagem ? `<div class="detail-row"><span class="detail-label">Mensagem</span><span class="detail-value">${r.mensagem}</span></div>` : ''}
+        <div class="card-actions">
+          ${waNum ? `<a class="btn-wa" href="https://wa.me/55${waNum}?text=Oi%20${encodeURIComponent(r.nome||'')}%2C%20que%20bom%20te%20conhecer!%20Vi%20suas%20respostas%20e%20quero%20conversar%20contigo%20%F0%9F%A4%8D" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.12.554 4.114 1.522 5.85L.057 23.65a.75.75 0 0 0 .914.914l5.8-1.465A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.817 9.817 0 0 1-5.016-1.373l-.36-.214-3.723.94.957-3.624-.235-.374A9.818 9.818 0 0 1 2.182 12C2.182 6.58 6.58 2.182 12 2.182c5.422 0 9.818 4.398 9.818 9.818 0 5.421-4.396 9.818-9.818 9.818z"/></svg>
+            Chamar no WhatsApp
+          </a>` : ''}
+          <button class="btn-del" onclick="deleteEntry('${r.id}', event)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Excluir
+          </button>
+        </div>
+      </div>`;
+    card.addEventListener('click', e => {
+      if (e.target.closest('a') || e.target.closest('.btn-del')) return;
+      card.classList.toggle('open');
+    });
+    grid.appendChild(card);
+  });
+}
+
+async function deleteEntry(id, e) {
+  e.stopPropagation();
+  if (!confirm('Excluir essa resposta?')) return;
+  const sb = getSupabase();
+  if (!sb) { alert('Conexão indisponível. Recarregue a página.'); return; }
+  const { error } = await sb.from('prospeccao').delete().eq('id', id);
+  if (error) {
+    console.error('Erro ao excluir:', error);
+    alert('Não foi possível excluir agora. Tenta de novo em instantes.');
+    return;
+  }
+  renderRespostas();
+}
+
+let perguntasCache = [];
+
+async function getAllPerguntas() {
+  const sb = getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from('perguntas')
+    .select('*')
+    .order('ordem', { ascending: true });
+  if (error) {
+    console.error('Erro ao buscar perguntas:', error);
+    return [];
+  }
+  return data || [];
+}
+
+const TIPO_LABELS = {
+  'text': 'Texto curto',
+  'tel': 'Telefone',
+  'textarea': 'Texto longo',
+  'choice': 'Escolha única',
+  'choice-other': 'Escolha + outro',
+  'multi': 'Múltipla escolha',
+};
+
+async function renderPerguntasList() {
+  const list = document.getElementById('perguntas-list');
+  list.innerHTML = `<div class="empty-state"><span class="loader dark"></span><p>Carregando perguntas...</p></div>`;
+
+  perguntasCache = await getAllPerguntas();
+
+  if (perguntasCache.length === 0) {
+    list.innerHTML = `<div class="empty-state"><p>Nenhuma pergunta criada ainda.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  perguntasCache.forEach((p, idx) => {
+    const card = document.createElement('div');
+    card.className = 'pergunta-card' + (p.ativa ? '' : ' inativa');
+    card.innerHTML = `
+      <div class="pergunta-order">
+        <button class="order-btn" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''} onclick="movePergunta('${p.id}', -1)" title="Mover para cima">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <button class="order-btn" ${idx === perguntasCache.length - 1 ? 'disabled style="opacity:0.3"' : ''} onclick="movePergunta('${p.id}', 1)" title="Mover para baixo">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="pergunta-body">
+        <div class="pergunta-top">
+          <span class="pergunta-titulo">${p.titulo}</span>
+          <div class="pergunta-actions">
+            <label class="toggle-switch" title="${p.ativa ? 'Ativa' : 'Inativa'}">
+              <input type="checkbox" ${p.ativa ? 'checked' : ''} onchange="toggleAtiva('${p.id}', this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="icon-btn" onclick="editPergunta('${p.id}')" title="Editar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="icon-btn danger" onclick="deletePergunta('${p.id}')" title="Excluir">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="pergunta-meta">
+          <span>${TIPO_LABELS[p.tipo] || p.tipo}</span>
+          <span>·</span>
+          <span>campo: ${p.campo_id}</span>
+          <span>·</span>
+          <span>${p.obrigatoria ? 'obrigatória' : 'opcional'}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+async function toggleAtiva(id, ativa) {
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.from('perguntas').update({ ativa }).eq('id', id);
+  if (error) {
+    console.error('Erro ao atualizar:', error);
+    alert('Não foi possível atualizar agora.');
+    renderPerguntasList();
+  }
+}
+
+async function movePergunta(id, direction) {
+  const idx = perguntasCache.findIndex(p => p.id === id);
+  const targetIdx = idx + direction;
+  if (targetIdx < 0 || targetIdx >= perguntasCache.length) return;
+
+  const a = perguntasCache[idx];
+  const b = perguntasCache[targetIdx];
+  const sb = getSupabase();
+  if (!sb) return;
+
+  await Promise.all([
+    sb.from('perguntas').update({ ordem: b.ordem }).eq('id', a.id),
+    sb.from('perguntas').update({ ordem: a.ordem }).eq('id', b.id),
+  ]);
+
+  renderPerguntasList();
+}
+
+async function deletePergunta(id) {
+  if (!confirm('Excluir essa pergunta? Essa ação não pode ser desfeita.')) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.from('perguntas').delete().eq('id', id);
+  if (error) {
+    console.error('Erro ao excluir pergunta:', error);
+    alert('Não foi possível excluir agora.');
+    return;
+  }
+  renderPerguntasList();
+}
+
+function onTipoChange() {
+  const tipo = document.getElementById('pg-tipo').value;
+  const needsOptions = tipo === 'choice' || tipo === 'choice-other' || tipo === 'multi';
+  const needsPlaceholder = tipo === 'text' || tipo === 'tel' || tipo === 'textarea';
+  document.getElementById('pg-opcoes-group').style.display = needsOptions ? 'block' : 'none';
+  document.getElementById('pg-placeholder-group').style.display = needsPlaceholder ? 'block' : 'none';
+}
+
+function addOpcaoField(value) {
+  const list = document.getElementById('pg-opcoes-list');
+  const row = document.createElement('div');
+  row.className = 'opcao-row';
+  row.innerHTML = `
+    <input class="field-input opcao-input" value="${value ? value.replace(/"/g, '&quot;') : ''}" placeholder="Texto da opção">
+    <button class="btn-remove-opcao" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function openPerguntaModal(pergunta) {
+  document.getElementById('pergunta-modal-title').textContent = pergunta ? 'Editar pergunta' : 'Nova pergunta';
+  document.getElementById('pg-id').value = pergunta ? pergunta.id : '';
+  document.getElementById('pg-titulo').value = pergunta ? pergunta.titulo : '';
+  document.getElementById('pg-subtitulo').value = pergunta ? (pergunta.subtitulo || '') : '';
+  document.getElementById('pg-campo-id').value = pergunta ? pergunta.campo_id : '';
+  document.getElementById('pg-tipo').value = pergunta ? pergunta.tipo : 'text';
+  document.getElementById('pg-placeholder').value = pergunta ? (pergunta.placeholder || '') : '';
+  document.getElementById('pg-obrigatoria').checked = pergunta ? !!pergunta.obrigatoria : true;
+
+  const list = document.getElementById('pg-opcoes-list');
+  list.innerHTML = '';
+  const opcoes = pergunta && Array.isArray(pergunta.opcoes) ? pergunta.opcoes : [];
+  opcoes.forEach(opt => addOpcaoField(opt));
+  if (opcoes.length === 0) addOpcaoField();
+
+  onTipoChange();
+  document.getElementById('pergunta-modal-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('pg-titulo').focus(), 100);
+}
+
+function closePerguntaModal() {
+  document.getElementById('pergunta-modal-overlay').classList.add('hidden');
+}
+
+function editPergunta(id) {
+  const p = perguntasCache.find(p => p.id === id);
+  if (p) openPerguntaModal(p);
+}
+
+async function savePergunta() {
+  const id = document.getElementById('pg-id').value;
+  const titulo = document.getElementById('pg-titulo').value.trim();
+  const subtitulo = document.getElementById('pg-subtitulo').value.trim();
+  const campoId = document.getElementById('pg-campo-id').value.trim()
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9_]/g, '_');
+  const tipo = document.getElementById('pg-tipo').value;
+  const placeholder = document.getElementById('pg-placeholder').value.trim();
+  const obrigatoria = document.getElementById('pg-obrigatoria').checked;
+
+  if (!titulo) { alert('Escreva o texto da pergunta.'); return; }
+  if (!campoId) { alert('Defina um identificador para o campo.'); return; }
+
+  const needsOptions = tipo === 'choice' || tipo === 'choice-other' || tipo === 'multi';
+  let opcoes = [];
+  if (needsOptions) {
+    opcoes = Array.from(document.querySelectorAll('#pg-opcoes-list .opcao-input'))
+      .map(inp => inp.value.trim())
+      .filter(Boolean);
+    if (opcoes.length < 2) { alert('Adicione pelo menos 2 opções.'); return; }
+  }
+
+  const sb = getSupabase();
+  if (!sb) { alert('Conexão indisponível. Recarregue a página.'); return; }
+
+  const btn = document.getElementById('btn-save-pergunta');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>';
+
+  const payload = {
+    titulo,
+    subtitulo: subtitulo || null,
+    campo_id: campoId,
+    tipo,
+    placeholder: placeholder || null,
+    obrigatoria,
+    opcoes,
+  };
+
+  let error;
+  if (id) {
+    ({ error } = await sb.from('perguntas').update(payload).eq('id', id));
+  } else {
+    const maxOrdem = perguntasCache.reduce((max, p) => Math.max(max, p.ordem || 0), 0);
+    payload.ordem = maxOrdem + 1;
+    payload.ativa = true;
+    ({ error } = await sb.from('perguntas').insert([payload]));
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Salvar';
+
+  if (error) {
+    console.error('Erro ao salvar pergunta:', error);
+    alert('Não foi possível salvar agora. Verifique se o identificador do campo já não está em uso.');
+    return;
+  }
+
+  closePerguntaModal();
+  renderPerguntasList();
+}
+
+// ═══ GESTÃO DE CONTEÚDO ═══
+let _gestaoLoaded = false;
+async function initGestao() {
+  if (_gestaoLoaded) { render(); return; }
+  _gestaoLoaded = true;
+  await loadAll();
+  render();
+}
+
+
+// ── Supabase ──────────────────────────────────────────────
+// SB_URL, SB_KEY e SB_HDR reutilizados do contexto principal
+const SB_URL = SUPABASE_URL;
+const SB_KEY = SUPABASE_ANON_KEY;
+const SB_HDR = { 'Content-Type':'application/json', 'apikey': SB_KEY, 'Authorization':'Bearer '+SB_KEY };
+
+async function sbGet(table, params='') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: SB_HDR });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbUpsert(table, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { ...SB_HDR, 'Prefer':'resolution=merge-duplicates' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(await r.text());
+}
+async function sbDelete(table, match) {
+  const params = Object.entries(match).map(([k,v])=>`${k}=eq.${v}`).join('&');
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { method:'DELETE', headers: SB_HDR });
+  if (!r.ok) throw new Error(await r.text());
+}
+
+// ── Estado local (cache) ───────────────────────────────────
+let weekOffset = 0; // agora representa offset em MESES
+let editId = null;
+let editStatus = null;
+let addStatus = null;
+let activeFilter = 'all';
+let kanbanCache = {};   // { mesKey: { fazer:[], prod:[], pronto:[], postado:[] } }
+let ideasCache  = [];
+
+// ── Helpers de data (agora por MÊS) ─────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function getMonday(offset) {
+  // Retorna o dia 1 do mês alvo (offset em meses)
+  const now = new Date();
+  const m = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  m.setHours(0,0,0,0);
+  return m;
+}
+function weekKey(offset) {
+  if (offset === null || offset === undefined) offset = weekOffset;
+  const m = getMonday(offset);
+  return `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}`;
+}
+function weekTitle(offset) {
+  const m = getMonday(offset);
+  const label = m.toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+  const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
+  const tag = offset === 0 ? 'Mês atual' : offset === 1 ? 'Próximo mês' : offset === -1 ? 'Mês passado' : offset > 0 ? `Daqui ${offset} meses` : `${Math.abs(offset)} meses atrás`;
+  return `${tag}: ${capitalized}`;
+}
+function fmtDate(s) { if (!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}`; }
+function fmtNum(n)  { if (!n && n !== 0) return '—'; return Number(n).toLocaleString('pt-BR'); }
+
+// ── Indicador de sync ──────────────────────────────────────
+function setSyncStatus(state) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = { loading:'⏳ sincronizando...', ok:'☁️ salvo', error:'⚠️ erro ao salvar' };
+  el.textContent = map[state] || '';
+  el.style.color = state === 'error' ? '#e24b4a' : 'var(--text3)';
+}
+
+// ── Carregar dados do Supabase ─────────────────────────────
+async function loadAll() {
+  setSyncStatus('loading');
+  try {
+    // Conteúdos — migra chave antiga (semana, ex: 2026-06-22) para chave de mês (2026-06)
+    const rows = await sbGet('eurafa_conteudo', 'order=created_at.asc');
+    kanbanCache = {};
+    rows.forEach(r => {
+      const raw = r.semana || '';
+      // Usar data_prevista como chave de mês se existir, senão fallback para semana
+      let mk;
+      if (r.data_prevista && r.data_prevista.length >= 7) {
+        mk = r.data_prevista.slice(0, 7); // YYYY-MM da data de publicação
+      } else {
+        mk = raw.length >= 7 ? raw.slice(0, 7) : raw;
+      }
+      if (!mk) mk = new Date().toISOString().slice(0, 7);
+      if (!kanbanCache[mk]) kanbanCache[mk] = { fazer:[], prod:[], pronto:[], postado:[] };
+      if (!kanbanCache[mk][r.status]) kanbanCache[mk][r.status] = [];
+      kanbanCache[mk][r.status].push({
+        id: r.id,
+        titulo: r.titulo,
+        estilo: r.estilo,
+        estiloOutro: r.estilo_outro,
+        formato: r.formato,
+        data: r.data_prevista,
+        obs: r.obs,
+        legenda: r.legenda,
+        hashtags: r.hashtags,
+        objetivos: r.objetivos || {},
+        metricas: r.metricas || {},
+        _semanaOriginal: raw, // guardamos para regravar com a chave de mês depois
+      });
+    });
+    // Ideias
+    const ideias = await sbGet('eurafa_ideias', 'order=created_at.desc');
+    ideasCache = ideias.map(r => ({
+      id: r.id,
+      titulo: r.titulo,
+      categoria: r.categoria,
+      formato: r.formato,
+      note: r.note,
+      data: r.created_at ? r.created_at.split('T')[0] : '',
+    }));
+    setSyncStatus('ok');
+
+    // Migração silenciosa: regrava no Supabase os registros que ainda estão com chave de SEMANA (formato antigo) usando a chave de MÊS
+    const toMigrate = [];
+    Object.entries(kanbanCache).forEach(([mk, week]) => {
+      ['fazer','prod','pronto','postado'].forEach(st => {
+        (week[st]||[]).forEach(c => {
+          if (c._semanaOriginal && c._semanaOriginal !== mk) toMigrate.push({card:c, status:st, mesKey:mk});
+        });
+      });
+    });
+    if (toMigrate.length) {
+      for (const {card, status, mesKey} of toMigrate) {
+        try {
+          await sbUpsert('eurafa_conteudo', {
+            id: card.id, semana: mesKey, status,
+            titulo: card.titulo, estilo: card.estilo || null, estilo_outro: card.estiloOutro || null,
+            formato: card.formato || null, data_prevista: card.data || null,
+            obs: card.obs || null, legenda: card.legenda || null, hashtags: card.hashtags || null,
+            objetivos: card.objetivos || {}, metricas: card.metricas || {},
+          });
+        } catch(e) { console.error('migração:', e); }
+      }
+    }
+  } catch(e) {
+    console.error(e);
+    setSyncStatus('error');
+  }
+}
+
+function getWeek(offset) {
+  const k = weekKey(offset);
+  return kanbanCache[k] || { fazer:[], prod:[], pronto:[], postado:[] };
+}
+
+async function upsertCard(card, status, offset) {
+  // Se o card tem data de publicação, usar o mês dela; senão usar o mês atual do kanban
+  if (card.data) {
+    const [y, m] = card.data.split('-');
+    offset = null; // não usar offset
+    const mesKey = y + '-' + m.padStart(2,'0');
+    // Garantir que o cache tenha entrada para esse mês
+    if (!kanbanCache[mesKey]) kanbanCache[mesKey] = { fazer:[], prod:[], pronto:[], postado:[] };
+    // Atualizar cache no mês correto
+    const list = kanbanCache[mesKey][status] || [];
+    const idx = list.findIndex(c => c.id === card.id);
+    if (idx >= 0) list[idx] = { ...list[idx], ...card };
+    else list.push(card);
+    kanbanCache[mesKey][status] = list;
+  }
+  setSyncStatus('loading');
+  try {
+    await sbUpsert('eurafa_conteudo', {
+      id: card.id,
+      semana: weekKey(offset),
+      status,
+      titulo: card.titulo,
+      estilo: card.estilo || null,
+      estilo_outro: card.estiloOutro || null,
+      formato: card.formato || null,
+      data_prevista: card.data || null,
+      obs: card.obs || null,
+      legenda: card.legenda || null,
+      hashtags: card.hashtags || null,
+      objetivos: card.objetivos || {},
+      metricas: card.metricas || {},
+    });
+    setSyncStatus('ok');
+  } catch(e) { console.error(e); setSyncStatus('error'); }
+}
+
+async function deleteCard_sb(id) {
+  setSyncStatus('loading');
+  try { await sbDelete('eurafa_conteudo', {id}); setSyncStatus('ok'); }
+  catch(e) { console.error(e); setSyncStatus('error'); }
+}
+
+async function upsertIdea(idea) {
+  setSyncStatus('loading');
+  try {
+    await sbUpsert('eurafa_ideias', {
+      id: idea.id,
+      titulo: idea.titulo,
+      categoria: idea.categoria || null,
+      formato: idea.formato || null,
+      note: idea.note || null,
+    });
+    setSyncStatus('ok');
+  } catch(e) { console.error(e); setSyncStatus('error'); }
+}
+
+async function deleteIdea_sb(id) {
+  setSyncStatus('loading');
+  try { await sbDelete('eurafa_ideias', {id}); setSyncStatus('ok'); }
+  catch(e) { console.error(e); setSyncStatus('error'); }
+}
+
+// ── Render ─────────────────────────────────────────────────
+function render() {
+  const cards = getWeek(weekOffset);
+  document.getElementById('week-title').textContent = weekTitle(weekOffset);
+
+  const statuses = ['fazer','prod','pronto','postado'];
+  const colIds   = { fazer:'col-fazer', prod:'col-prod', pronto:'col-pronto', postado:'col-postado' };
+  const countIds = { fazer:'c-fazer',   prod:'c-prod',   pronto:'c-pronto',   postado:'c-postado' };
+
+  statuses.forEach(st => {
+    const list = cards[st] || [];
+    document.getElementById(countIds[st]).textContent = list.length;
+    const col = document.getElementById(colIds[st]);
+    col.innerHTML = list.length
+      ? list.map(c => st === 'postado' ? cardPostatoHTML(c) : cardHTML(c, st)).join('')
+      : '<div class="empty-col"><i class="ti ti-inbox"></i>vazio</div>';
+  });
+
+  const f=(cards.fazer||[]).length, p=(cards.prod||[]).length, pr=(cards.pronto||[]).length, po=(cards.postado||[]).length;
+  document.getElementById('s-total').textContent   = f+p+pr+po;
+  document.getElementById('s-fazer').textContent   = f;
+  document.getElementById('s-prod').textContent    = p;
+  document.getElementById('s-pronto').textContent  = pr;
+  document.getElementById('s-postado').textContent = po;
+  document.getElementById('summary').textContent   = `${po} postados · ${pr} programados · ${p} prontos · ${f} em desenvolvimento`;
+  renderMetaBar(po);
+}
+
+// ── Meta semanal ───────────────────────────────────────────
+function getMetaSemanal() { return parseInt(localStorage.getItem('eurafa_meta_semanal') || '0'); }
+function openMetaModal() {
+  document.getElementById('meta-input').value = getMetaSemanal() || '';
+  document.getElementById('modal-meta').classList.add('open');
+  setTimeout(() => document.getElementById('meta-input').focus(), 100);
+}
+function closeMetaModal() { document.getElementById('modal-meta').classList.remove('open'); }
+function saveMeta() {
+  const v = parseInt(document.getElementById('meta-input').value);
+  if (v > 0) localStorage.setItem('eurafa_meta_semanal', v);
+  closeMetaModal();
+  const cards = getWeek(weekOffset);
+  renderMetaBar((cards.postado||[]).length);
+}
+function renderMetaBar(postados) {
+  const meta = getMetaSemanal();
+  const fill = document.getElementById('meta-fill');
+  const count = document.getElementById('meta-count');
+  if (!meta) { count.textContent = `${postados} posts este mês · defina sua meta`; fill.style.width='0%'; fill.classList.remove('hit'); return; }
+  const pct = Math.min(100, Math.round((postados/meta)*100));
+  fill.style.width = pct+'%';
+  fill.classList.toggle('hit', postados >= meta);
+  count.textContent = `${postados} de ${meta} posts (${pct}%)`;
+}
+
+// ── Dashboard ──────────────────────────────────────────────
+let dashPeriod = 30;
+function setDashPeriod(days, btn) {
+  dashPeriod = days;
+  document.querySelectorAll('.dash-period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard(days);
+}
+
+function getPostadosNoPeriodo(days) {
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
+  const postados = [];
+  Object.entries(kanbanCache).forEach(([mesKey, week]) => {
+    // mesKey vem como "YYYY-MM" — usamos o último dia do mês para comparação justa
+    const [y,m] = mesKey.split('-').map(Number);
+    if (!y || !m) return;
+    const ultimoDiaMes = new Date(y, m, 0); // dia 0 do mês seguinte = último dia do mês atual
+    if (ultimoDiaMes >= cutoff) {
+      (week.postado || []).forEach(c => postados.push({...c, mesKey}));
+    }
+  });
+  return postados;
+}
+
+function renderDashboard(days) {
+  const posts = getPostadosNoPeriodo(days);
+
+  // ── Números gerais ─────────────────────────────────────
+  const totalViews     = posts.reduce((s,c) => s + (Number((c.metricas||{}).views)||0), 0);
+  const totalCurtidas  = posts.reduce((s,c) => s + (Number((c.metricas||{}).curtidas)||0), 0);
+  const totalSaves     = posts.reduce((s,c) => s + (Number((c.metricas||{}).saves)||0), 0);
+  const totalShares    = posts.reduce((s,c) => s + (Number((c.metricas||{}).shares)||0), 0);
+  const totalSeguids   = posts.reduce((s,c) => s + (Number((c.metricas||{}).seguidores)||0), 0);
+  const totalVisitas   = posts.reduce((s,c) => s + (Number((c.metricas||{}).visitas)||0), 0);
+  const mediaViews     = posts.length ? Math.round(totalViews / posts.length) : 0;
+
+  const nums = [
+    { val: posts.length,             label: 'posts publicados',     color: 'var(--purple)' },
+    { val: fmtNum(totalViews),       label: 'visualizações totais', color: 'var(--rose)' },
+    { val: fmtNum(mediaViews),       label: 'média por post',       color: 'var(--blue)' },
+    { val: fmtNum(totalCurtidas),    label: 'curtidas totais',      color: 'var(--pink)' },
+    { val: fmtNum(totalSaves),       label: 'salvamentos totais',   color: 'var(--teal)' },
+    { val: '+'+fmtNum(totalSeguids), label: 'novos seguidores',     color: 'var(--green)' },
+    { val: fmtNum(totalVisitas),     label: 'visitas ao perfil',    color: 'var(--amber)' },
+  ];
+  document.getElementById('dash-nums').innerHTML = nums.map(d =>
+    `<div class="dash-num-item">
+      <div class="dash-num-val" style="color:${d.color}">${d.val}</div>
+      <div class="dash-num-label">${d.label}</div>
+    </div>`).join('');
+
+  // ── Formatos ───────────────────────────────────────────
+  const fmtCount = {};
+  posts.forEach(c => { const f = c.formato||'Reels'; fmtCount[f] = (fmtCount[f]||0)+1; });
+  const maxFmt = Math.max(1, ...Object.values(fmtCount));
+  const fmtRows = Object.entries(fmtCount).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('dash-fmt-rows').innerHTML = fmtRows.length
+    ? fmtRows.map(([f,n]) => `
+      <div class="dash-rank-row">
+        <span class="dash-rank-label"><span class="dash-fmt-pill">${f}</span></span>
+        <div class="dash-rank-bar-wrap"><div class="dash-rank-bar"><div class="dash-rank-fill" style="width:${Math.round(n/maxFmt*100)}%"></div></div></div>
+        <span class="dash-rank-val">${n}</span>
+      </div>`).join('')
+    : '<div class="dash-empty">nenhum post ainda</div>';
+
+  // ── Focos ──────────────────────────────────────────────
+  const focoCount = {};
+  posts.forEach(c => { const f = (c.objetivos||{}).foco; if(f) focoCount[f] = (focoCount[f]||0)+1; });
+  const maxFoco = Math.max(1, ...Object.values(focoCount));
+  const focoRows = Object.entries(focoCount).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('dash-foco-rows').innerHTML = focoRows.length
+    ? focoRows.map(([f,n]) => `
+      <div class="dash-rank-row">
+        <span class="dash-rank-label" style="font-size:12px">${focoLabels[f]||f}</span>
+        <div class="dash-rank-bar-wrap"><div class="dash-rank-bar"><div class="dash-rank-fill" style="width:${Math.round(n/maxFoco*100)}%;background:var(--rose)"></div></div></div>
+        <span class="dash-rank-val">${n}</span>
+      </div>`).join('')
+    : '<div class="dash-empty">sem dados de foco</div>';
+
+  // ── Top 5 helper ───────────────────────────────────────
+  const rankEmoji = ['🥇','🥈','🥉','4º','5º'];
+  const rankClass = ['gold','silver','bronze','',''];
+  function renderTop5(metrica) {
+    const sorted = posts
+      .filter(c => (c.metricas||{})[metrica])
+      .sort((a,b) => Number(b.metricas[metrica]) - Number(a.metricas[metrica]))
+      .slice(0,5);
+    if (!sorted.length) return '<div class="dash-empty">sem dados ainda</div>';
+    return sorted.map((c,i) => `
+      <div class="dash-top-item">
+        <div class="dash-top-rank ${rankClass[i]}">${rankEmoji[i]}</div>
+        <div class="dash-top-body">
+          <div class="dash-top-title">${c.titulo}</div>
+          <div class="dash-top-meta">
+            <span>${c.formato||'—'}</span>
+            ${c.data ? `<span>${fmtDate(c.data)}</span>` : ''}
+            <span class="dash-top-highlight">${fmtNum(c.metricas[metrica])}</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  document.getElementById('dash-top-views').innerHTML      = renderTop5('views');
+  document.getElementById('dash-top-curtidas').innerHTML   = renderTop5('curtidas');
+  document.getElementById('dash-top-saves').innerHTML      = renderTop5('saves');
+  document.getElementById('dash-top-shares').innerHTML     = renderTop5('shares');
+  document.getElementById('dash-top-seguidores').innerHTML = renderTop5('seguidores');
+}
+
+const focoLabels = { seguidores:'Seguidores', alcance:'Alcance', engajamento:'Engajamento', vendas:'Vendas / leads', autoridade:'Autoridade', salvar:'Para salvar', compartilhar:'Para compartilhar' };
+const estiloLabels = { lofi:'Lo-fi', broll:'B-roll', 'problema-solucao':'Problema e solução', outro:'Outro' };
+
+function toggleEstiloOutro() {
+  const sel = document.getElementById('in-estilo').value;
+  const inp = document.getElementById('in-estilo-outro');
+  inp.style.display = sel === 'outro' ? 'block' : 'none';
+  if (sel !== 'outro') inp.value = '';
+}
+const metaKeys = ['views','curtidas','comentarios','saves','shares','seguidores'];
+const metaLabels = { views:'views', curtidas:'curtidas', comentarios:'coment.', saves:'salv.', shares:'compart.', seguidores:'seguid.' };
+
+function cardHTML(c, st) {
+  const prev = st === 'prod' ? 'fazer' : st === 'pronto' ? 'prod' : null;
+  const next = st === 'fazer' ? 'prod' : st === 'prod' ? 'pronto' : st === 'pronto' ? 'postado' : null;
+  const nextL = { prod:'pronto →', pronto:'programado →', postado:'postado ✓ →' };
+  const prevL = { fazer:'← desenvolvimento', prod:'← conteúdo pronto' };
+  const obj = c.objetivos || {};
+  const estiloLabel = c.estilo === 'outro' && c.estiloOutro ? c.estiloOutro : (estiloLabels[c.estilo]||'');
+  return `<div class="card" onclick="openView('${st}','${c.id}')" style="cursor:pointer">
+    <div class="card-top">
+      <span class="card-format">${c.formato||'Reels'}</span>
+      <button class="card-edit-btn" onclick="event.stopPropagation();openCard('${st}','${c.id}')" title="editar"><i class="ti ti-pencil"></i></button>
+    </div>
+    <div class="card-title">${c.titulo}</div>
+    ${c.estilo ? `<div><span class="estilo-badge"><i class="ti ti-palette" style="font-size:10px"></i> ${estiloLabel}</span></div>` : ''}
+    ${obj.foco ? `<div style="margin-bottom:4px"><span class="obj-badge obj-badge-main"><i class="ti ti-target" style="font-size:10px"></i> ${focoLabels[obj.foco]||obj.foco}</span></div>` : ''}
+    ${c.legenda ? `<div class="card-legenda-preview" style="margin-top:5px">${c.legenda.length > 60 ? c.legenda.slice(0,60)+'...' : c.legenda}</div>` : ''}
+    <div class="card-footer" style="margin-top:6px">
+      <span class="card-date">${c.data ? '<i class="ti ti-calendar" style="font-size:11px"></i> '+fmtDate(c.data) : ''}</span>
+      <div class="card-actions">
+        ${prev ? `<button class="move-btn" onclick="event.stopPropagation();moveCard('${c.id}','${st}','${prev}')">${prevL[prev]}</button>` : ''}
+        ${next ? `<button class="move-btn fwd" onclick="event.stopPropagation();moveCard('${c.id}','${st}','${next}')">${nextL[next]}</button>` : ''}
+        <button class="del-btn" onclick="event.stopPropagation();delCard('${c.id}','${st}')" title="excluir"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function cardPostatoHTML(c) {
+  const m = c.metricas || {};
+  const obj = c.objetivos || {};
+  const hasMetrics = m.views || m.alcance || m.curtidas || m.comentarios || m.shares || m.saves || m.seguidores || m.cliques;
+  const compKeys = [
+    { k:'views', mk:'views', label:'visualiz.' },
+    { k:'curtidas', mk:'curtidas', label:'curtidas' },
+    { k:'comentarios', mk:'comentarios', label:'coment.' },
+    { k:'saves', mk:'saves', label:'salv.' },
+    { k:'shares', mk:'shares', label:'compart.' },
+    { k:'seguidores', mk:'seguidores', label:'seguid.' },
+  ];
+  const compItems = compKeys.filter(x => m[x.k] || obj[x.mk]);
+  const estiloLabel = c.estilo === 'outro' && c.estiloOutro ? c.estiloOutro : (estiloLabels[c.estilo]||'');
+  return `<div class="card-postado" onclick="openView('postado','${c.id}')" style="cursor:pointer">
+    <div class="card-postado-header">
+      <div>
+        <div class="card-postado-format">${c.formato||'Reels'} ${c.data ? '· '+fmtDate(c.data) : ''}</div>
+        <div class="card-postado-title">${c.titulo}</div>
+        ${c.estilo ? `<span class="estilo-badge" style="margin-top:3px"><i class="ti ti-palette" style="font-size:10px"></i> ${estiloLabel}</span>` : ''}
+        ${obj.foco ? `<div style="margin-top:3px"><span class="obj-badge obj-badge-main"><i class="ti ti-target" style="font-size:10px"></i> ${focoLabels[obj.foco]||obj.foco}</span></div>` : ''}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button class="card-edit-btn" onclick="event.stopPropagation();openCard('postado','${c.id}')" title="editar"><i class="ti ti-pencil"></i></button>
+        <button class="del-btn" onclick="event.stopPropagation();delCard('${c.id}','postado')" title="excluir"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    ${m.views ? `<div style="margin:4px 0 6px;font-size:18px;font-weight:700;color:var(--rose)">${fmtNum(m.views)} <span style="font-size:11px;font-weight:400;color:var(--text3)">visualizações</span>${obj.views ? `<span style="font-size:11px;color:var(--text3)"> · meta ${fmtNum(obj.views)}</span>` : ''}</div>` : ''}
+    ${compItems.length ? `<div class="comp-grid">
+      ${compItems.map(x => {
+        const real = m[x.k] ? Number(m[x.k]) : null;
+        const meta = obj[x.mk] ? Number(obj[x.mk]) : null;
+        const hit = real !== null && meta !== null ? real >= meta : null;
+        return `<div class="comp-item">
+          <div class="comp-label">${x.label}</div>
+          <div class="comp-row">
+            <span class="comp-real ${hit === true ? 'comp-hit' : hit === false ? 'comp-miss' : ''}">${real !== null ? fmtNum(real) : '—'}</span>
+            ${meta !== null ? `<span class="comp-meta">meta ${fmtNum(meta)} ${hit === true ? '✓' : hit === false ? '✗' : ''}</span>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : !hasMetrics ? `<button class="add-btn" onclick="event.stopPropagation();openCard('postado','${c.id}')" style="margin-top:6px;font-size:11px"><i class="ti ti-chart-bar"></i> adicionar métricas</button>` : ''}
+    <div style="margin-top:6px">
+      <button class="move-btn" onclick="event.stopPropagation();moveCard('${c.id}','postado','pronto')" style="font-size:11px">← mover para programado</button>
+    </div>
+  </div>`;
+}
+
+function changeWeek(d) { weekOffset += d; render(); }
+function goNow() { weekOffset = 0; render(); }
+
+// ── Visualização do card ───────────────────────────────────
+let viewingId = null;
+let viewingStatus = null;
+
+function openView(st, id) {
+  const cards = getWeek(weekOffset);
+  const c = (cards[st]||[]).find(x => x.id === id);
+  if (!c) return;
+  viewingId = id; viewingStatus = st;
+
+  const obj = c.objetivos || {};
+  const m   = c.metricas  || {};
+  const estiloLabel = c.estilo === 'outro' && c.estiloOutro ? c.estiloOutro : (estiloLabels[c.estilo]||'');
+
+  const badges = [];
+  if (c.formato) badges.push(`<span style="font-size:12px;background:var(--surface2);padding:2px 8px;border-radius:6px;color:var(--text2)">${c.formato}</span>`);
+  if (c.estilo)  badges.push(`<span class="estilo-badge">${estiloLabel}</span>`);
+  if (c.data)    badges.push(`<span style="font-size:12px;color:var(--text3)"><i class="ti ti-calendar" style="font-size:11px"></i> ${fmtDate(c.data)}</span>`);
+  document.getElementById('view-badges').innerHTML = badges.join('');
+  document.getElementById('view-titulo').textContent = c.titulo;
+
+  const focoRow = document.getElementById('view-foco-row');
+  if (obj.foco) {
+    focoRow.style.display = 'block';
+    focoRow.innerHTML = `<span class="obj-badge obj-badge-main"><i class="ti ti-target" style="font-size:10px"></i> ${focoLabels[obj.foco]||obj.foco}</span>`;
+  } else { focoRow.style.display = 'none'; }
+
+  const obsBlock = document.getElementById('view-obs-block');
+  if (c.obs) { obsBlock.style.display='block'; document.getElementById('view-obs').textContent = c.obs; }
+  else obsBlock.style.display = 'none';
+
+  const legBlock = document.getElementById('view-legenda-block');
+  if (c.legenda) { legBlock.style.display='block'; document.getElementById('view-legenda').textContent = c.legenda; }
+  else legBlock.style.display = 'none';
+
+  const hashBlock = document.getElementById('view-hashtags-block');
+  if (c.hashtags) { hashBlock.style.display='block'; document.getElementById('view-hashtags').textContent = c.hashtags; }
+  else hashBlock.style.display = 'none';
+
+  const metBlock = document.getElementById('view-metricas-block');
+  const compKeys = [
+    { k:'views', mk:'views', label:'Visualizações' },
+    { k:'alcance', mk:null, label:'Alcance' },
+    { k:'curtidas', mk:'curtidas', label:'Curtidas' },
+    { k:'comentarios', mk:'comentarios', label:'Comentários' },
+    { k:'shares', mk:'shares', label:'Compartilh.' },
+    { k:'saves', mk:'saves', label:'Salvamentos' },
+    { k:'seguidores', mk:'seguidores', label:'Seguidores' },
+    { k:'cliques', mk:null, label:'Cliques no link' },
+  ];
+  const compItems = compKeys.filter(x => m[x.k] || (x.mk && obj[x.mk]));
+  if (st === 'postado' && compItems.length) {
+    metBlock.style.display = 'block';
+    document.getElementById('view-metricas-grid').innerHTML = compItems.map(x => {
+      const real = m[x.k] ? Number(m[x.k]) : null;
+      const meta = x.mk && obj[x.mk] ? Number(obj[x.mk]) : null;
+      const hit  = real !== null && meta !== null ? real >= meta : null;
+      return `<div class="comp-item">
+        <div class="comp-label">${x.label}</div>
+        <div class="comp-row">
+          <span class="comp-real ${hit===true?'comp-hit':hit===false?'comp-miss':''}">${real!==null?fmtNum(real):'—'}</span>
+          ${meta!==null?`<span class="comp-meta">meta ${fmtNum(meta)} ${hit===true?'✓':hit===false?'✗':''}</span>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  } else { metBlock.style.display = 'none'; }
+
+  const colNames = { fazer:'Desenvolvimento', prod:'Conteúdo pronto', pronto:'Conteúdo programado', postado:'Postado' };
+  const prev = st==='prod'?'fazer': st==='pronto'?'prod': st==='postado'?'pronto':null;
+  const next = st==='fazer'?'prod': st==='prod'?'pronto': st==='pronto'?'postado':null;
+  let moveBtns = '';
+  if (prev) moveBtns += `<button class="move-btn" onclick="moveCard('${id}','${st}','${prev}');closeViewModal()">← ${colNames[prev]}</button>`;
+  if (next) moveBtns += `<button class="move-btn fwd" onclick="moveCard('${id}','${st}','${next}');closeViewModal()">${colNames[next]} →</button>`;
+  document.getElementById('view-move-btns').innerHTML = moveBtns;
+  document.getElementById('view-del-btn').onclick = () => { closeViewModal(); delCard(id, st); };
+
+  document.getElementById('modal-view').classList.add('open');
+}
+
+function closeViewModal() {
+  document.getElementById('modal-view').classList.remove('open');
+  viewingId = null; viewingStatus = null;
+}
+
+function switchToEdit() {
+  const id = viewingId, st = viewingStatus;
+  closeViewModal();
+  setTimeout(() => openCard(st, id), 50);
+}
+
+function openCard(st, id) {
+  editId = id || null; editStatus = st; addStatus = st;
+  const cards = getWeek(weekOffset);
+  const ex = id ? (cards[st]||[]).find(c => c.id === id) : null;
+  const m = ex && ex.metricas ? ex.metricas : {};
+
+  document.getElementById('card-modal-title').textContent = id ? 'editar conteúdo' : 'novo conteúdo';
+  document.getElementById('in-titulo').value = ex ? ex.titulo : '';
+  const estiloVal = ex ? (ex.estilo||'') : '';
+  const estiloOutro = ex ? (ex.estiloOutro||'') : '';
+  document.getElementById('in-estilo').value = estiloVal;
+  document.getElementById('in-estilo-outro').style.display = estiloVal === 'outro' ? 'block' : 'none';
+  document.getElementById('in-estilo-outro').value = estiloOutro;
+  document.getElementById('in-formato').value = ex ? ex.formato : 'Reels';
+  document.getElementById('in-data').value = ex ? (ex.data||'') : '';
+  document.getElementById('in-obs').value = ex ? (ex.obs||'') : '';
+  document.getElementById('in-legenda').value = ex ? (ex.legenda||'') : '';
+  document.getElementById('in-hashtags').value = ex ? (ex.hashtags||'') : '';
+
+  const obj = ex && ex.objetivos ? ex.objetivos : {};
+  document.getElementById('in-obj-foco').value = obj.foco || '';
+  ['views','curtidas','comentarios','saves','shares','seguidores'].forEach(k => {
+    const el = document.getElementById('o-'+k);
+    if (el) el.value = obj[k] || '';
+  });
+
+  const secMetricas = document.getElementById('section-metricas');
+  secMetricas.style.display = st === 'postado' ? 'block' : 'none';
+  if (st === 'postado') {
+    ['views','alcance','curtidas','comentarios','shares','saves','seguidores','cliques','visitas'].forEach(k => {
+      const el = document.getElementById('m-'+k);
+      if (el) el.value = m[k] || '';
+    });
+  }
+
+  document.getElementById('modal-card').classList.add('open');
+  setTimeout(() => document.getElementById('in-titulo').focus(), 100);
+}
+
+function closeCardModal() {
+  document.getElementById('modal-card').classList.remove('open');
+  editId = null; editStatus = null; addStatus = null;
+}
+
+async function saveCard() {
+  const titulo = document.getElementById('in-titulo').value.trim();
+  if (!titulo) { document.getElementById('in-titulo').focus(); return; }
+  const st = editStatus || addStatus || 'fazer';
+  // Usar o mês da data de publicação se preenchida, senão o mês atual do kanban
+  const dataVal = document.getElementById('in-data').value;
+  let wk = weekKey(weekOffset);
+  if (dataVal) {
+    const [y, m] = dataVal.split('-');
+    wk = y + '-' + m.padStart(2,'0');
+  }
+
+  const item = {
+    id: editId || uid(),
+    titulo,
+    estilo: document.getElementById('in-estilo').value,
+    estiloOutro: document.getElementById('in-estilo').value === 'outro' ? document.getElementById('in-estilo-outro').value.trim() : '',
+    formato: document.getElementById('in-formato').value,
+    data: document.getElementById('in-data').value,
+    obs: document.getElementById('in-obs').value,
+    legenda: document.getElementById('in-legenda').value,
+    hashtags: document.getElementById('in-hashtags').value,
+    objetivos: {
+      foco: document.getElementById('in-obj-foco').value || null,
+      views: document.getElementById('o-views').value || null,
+      curtidas: document.getElementById('o-curtidas').value || null,
+      comentarios: document.getElementById('o-comentarios').value || null,
+      saves: document.getElementById('o-saves').value || null,
+      shares: document.getElementById('o-shares').value || null,
+      seguidores: document.getElementById('o-seguidores').value || null,
+    },
+    metricas: st === 'postado' ? {
+      views: document.getElementById('m-views').value || null,
+      alcance: document.getElementById('m-alcance').value || null,
+      curtidas: document.getElementById('m-curtidas').value || null,
+      comentarios: document.getElementById('m-comentarios').value || null,
+      shares: document.getElementById('m-shares').value || null,
+      saves: document.getElementById('m-saves').value || null,
+      seguidores: document.getElementById('m-seguidores').value || null,
+      cliques: document.getElementById('m-cliques').value || null,
+      visitas: document.getElementById('m-visitas').value || null,
+    } : {},
+  };
+
+  // Atualiza cache local
+  if (!kanbanCache[wk]) kanbanCache[wk] = { fazer:[], prod:[], pronto:[], postado:[] };
+  const list = kanbanCache[wk][st] || [];
+  if (editId) {
+    const idx = list.findIndex(c => c.id === editId);
+    if (idx >= 0) list[idx] = { ...list[idx], ...item };
+  } else {
+    list.push(item);
+    kanbanCache[wk][st] = list;
+  }
+
+  closeCardModal();
+  render();
+  // Passa offset null se tem data (upsertCard vai usar o mês da data)
+  await upsertCard(item, st, dataVal ? null : weekOffset);
+}
+
+async function delCard(id, st) {
+  if (!confirm('Excluir este conteúdo?')) return;
+  const wk = weekKey(weekOffset);
+  if (kanbanCache[wk]) kanbanCache[wk][st] = (kanbanCache[wk][st]||[]).filter(c => c.id !== id);
+  render();
+  await deleteCard_sb(id);
+}
+
+async function moveCard(id, from, to) {
+  const wk = weekKey(weekOffset);
+  const week = kanbanCache[wk] || { fazer:[], prod:[], pronto:[], postado:[] };
+  const card = (week[from]||[]).find(c => c.id === id);
+  if (!card) return;
+  week[from] = (week[from]||[]).filter(c => c.id !== id);
+  if (!week[to]) week[to] = [];
+  week[to].push(card);
+  kanbanCache[wk] = week;
+  render();
+  await upsertCard(card, to, weekOffset);
+}
+
+function switchGestaoTab(tab) {
+  document.querySelectorAll('#module-conteudo .tab').forEach((t,i) => t.classList.toggle('active', ['kanban','ideias','dashboard'].indexOf(tab)===i));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if (tab === 'ideias') renderIdeas();
+  if (tab === 'leads') renderLeads();
+  if (tab === 'dashboard') renderDashboard(dashPeriod);
+}
+
+function filterIdeas(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIdeas();
+}
+
+const catLabels = { financas:'Finanças', cases:'Cases', dicas:'Dicas', motivacao:'Motivação', outro:'Outro' };
+
+function renderIdeas() {
+  let ideas = ideasCache;
+  document.getElementById('idea-count').textContent = ideas.length > 0 ? `(${ideas.length})` : '';
+  if (activeFilter !== 'all') ideas = ideas.filter(i => i.categoria === activeFilter);
+  const grid = document.getElementById('ideas-grid');
+  if (!ideas.length) {
+    grid.innerHTML = '<div class="empty-ideas"><i class="ti ti-bulb"></i>nenhuma ideia ainda.<br>Anote tudo que vier à cabeça!</div>';
+    return;
+  }
+  grid.innerHTML = ideas.map(i => `<div class="idea-card">
+    <span class="idea-tag tag-${i.categoria}">${catLabels[i.categoria]||i.categoria}</span>
+    <div class="idea-title">${i.titulo}</div>
+    <div class="idea-note">${i.formato||''}${i.note ? ' · '+i.note : ''}</div>
+    <div class="idea-footer">
+      <span class="idea-date">${fmtDate(i.data)}</span>
+      <div style="display:flex;gap:4px">
+        <button class="idea-use" onclick="useIdea('${i.id}')">usar →</button>
+        <button class="del-btn" onclick="delIdea('${i.id}')" title="excluir"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+async function saveIdea() {
+  const titulo = document.getElementById('idea-in-titulo').value.trim();
+  if (!titulo) { document.getElementById('idea-in-titulo').focus(); return; }
+  const idea = {
+    id: uid(),
+    titulo,
+    categoria: document.getElementById('idea-in-cat').value,
+    formato: document.getElementById('idea-in-fmt').value,
+    note: document.getElementById('idea-in-note').value,
+    data: new Date().toISOString().split('T')[0],
+  };
+  ideasCache.unshift(idea);
+  closeIdeaModal();
+  renderIdeas();
+  await upsertIdea(idea);
+}
+
+async function delIdea(id) {
+  if (!confirm('Excluir esta ideia?')) return;
+  ideasCache = ideasCache.filter(i => i.id !== id);
+  renderIdeas();
+  await deleteIdea_sb(id);
+}
+
+function openIdeaForm() {
+  document.getElementById('idea-in-titulo').value = '';
+  document.getElementById('idea-in-note').value = '';
+  document.getElementById('modal-ideia').classList.add('open');
+  setTimeout(() => document.getElementById('idea-in-titulo').focus(), 100);
+}
+function closeIdeaModal() { document.getElementById('modal-ideia').classList.remove('open'); }
+
+function useIdea(id) {
+  const idea = ideasCache.find(i => i.id === id);
+  if (!idea) return;
+  switchGestaoTab('kanban');
+  setTimeout(() => {
+    editId = null; editStatus = 'fazer'; addStatus = 'fazer';
+    document.getElementById('card-modal-title').textContent = 'novo conteúdo';
+    document.getElementById('in-titulo').value = idea.titulo;
+    document.getElementById('in-estilo').value = '';
+    document.getElementById('in-formato').value = idea.formato || 'Reels';
+    document.getElementById('in-data').value = '';
+    document.getElementById('in-obs').value = idea.note || '';
+    document.getElementById('in-legenda').value = '';
+    document.getElementById('in-hashtags').value = '';
+    document.getElementById('in-obj-foco').value = '';
+    ['views','curtidas','comentarios','saves','shares','seguidores'].forEach(k => { const el = document.getElementById('o-'+k); if (el) el.value = ''; });
+    document.getElementById('section-metricas').style.display = 'none';
+    document.getElementById('modal-card').classList.add('open');
+    setTimeout(() => document.getElementById('in-titulo').focus(), 150);
+  }, 100);
+}
+
+function copyHashtags() {
+  const txt = document.getElementById('view-hashtags').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const el = document.getElementById('view-hashtags');
+    el.style.background = 'var(--green-light)'; el.style.color = 'var(--green)';
+    setTimeout(() => { el.style.background=''; el.style.color=''; }, 1200);
+  });
+}
+
+document.getElementById('modal-card').addEventListener('click', e => { if (e.target.id === 'modal-card') closeCardModal(); });
+document.getElementById('modal-ideia').addEventListener('click', e => { if (e.target.id === 'modal-ideia') closeIdeaModal(); });
+document.getElementById('modal-view').addEventListener('click', e => { if (e.target.id === 'modal-view') closeViewModal(); });
+document.getElementById('modal-meta').addEventListener('click', e => { if (e.target.id === 'modal-meta') closeMetaModal(); });
+document.getElementById('modal-lead').addEventListener('click', e => { if (e.target.id === 'modal-lead') closeLeadModal(); });
+document.getElementById('modal-lead-view').addEventListener('click', e => { if (e.target.id === 'modal-lead-view') closeLeadViewModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCardModal(); closeIdeaModal(); closeViewModal(); closeMetaModal(); closeLeadModal(); closeLeadViewModal(); } });
+
+// Inicialização gerenciada pelo openModule()
+
+
+// ═══════════════════════════════════════════════════════════
+// MÓDULO LEADS
+// ═══════════════════════════════════════════════════════════
+let leadsCache = [];
+let _leadsLoaded = false;
+let editingLeadId = null;
+
+async function initLeads() {
+  if (_leadsLoaded) { renderLeads(); return; }
+  _leadsLoaded = true;
+  await loadLeads();
+  renderLeads();
+}
+
+async function loadLeads() {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eurafa_leads?order=created_at.desc`, { headers: SB_HDR });
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    leadsCache = rows.map(r => ({
+      id: r.id,
+      nome: r.nome,
+      whatsapp: r.whatsapp,
+      email: r.email,
+      servico: r.servico,
+      temperatura: r.temperatura || 'morno',
+      origem: r.origem,
+      status: r.status || 'novo',
+      followup: r.followup,
+      notas: r.notas || [],
+      created_at: r.created_at,
+    }));
+  } catch(e) {
+    console.error('Erro ao carregar leads:', e);
+    leadsCache = [];
+  }
+}
+
+function renderLeads() {
+  const cols = { novo:[], conversa:[], proposta:[], cliente:[], perdido:[] };
+  leadsCache.forEach(l => {
+    const st = l.status || 'novo';
+    if (cols[st]) cols[st].push(l);
+  });
+
+  // Stats
+  const total = leadsCache.filter(l => l.status !== 'perdido').length;
+  const clientes = cols.cliente.length;
+  const propostas = cols.proposta.length + clientes;
+  const taxa = propostas > 0 ? Math.round((clientes / propostas) * 100) : 0;
+
+  document.getElementById('ls-total').textContent = total;
+  document.getElementById('ls-conversa').textContent = cols.conversa.length;
+  document.getElementById('ls-proposta').textContent = cols.proposta.length;
+  document.getElementById('ls-cliente').textContent = clientes;
+  document.getElementById('ls-taxa').textContent = taxa + '%';
+
+  // Colunas
+  const colMap = { novo:'lcol-novo', conversa:'lcol-conversa', proposta:'lcol-proposta', cliente:'lcol-cliente', perdido:'lcol-perdido' };
+  const countMap = { novo:'lc-novo', conversa:'lc-conversa', proposta:'lc-proposta', cliente:'lc-cliente', perdido:'lc-perdido' };
+  const colNames = { novo:'Novo', conversa:'Em conversa', proposta:'Proposta enviada', cliente:'Cliente', perdido:'Perdido' };
+  const nextCol = { novo:'conversa', conversa:'proposta', proposta:'cliente', cliente:null, perdido:null };
+  const prevCol = { novo:null, conversa:'novo', proposta:'conversa', cliente:'proposta', perdido:null };
+
+  Object.entries(cols).forEach(([st, leads]) => {
+    document.getElementById(countMap[st]).textContent = leads.length;
+    const col = document.getElementById(colMap[st]);
+    if (!leads.length) {
+      col.innerHTML = '<div class="empty-col"><i class="ti ti-inbox"></i>vazio</div>';
+      return;
+    }
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    col.innerHTML = leads.map(l => {
+      const tempClass = { quente:'temp-quente', morno:'temp-morno', frio:'temp-frio' }[l.temperatura] || 'temp-morno';
+      const tempLabel = { quente:'Quente 🔥', morno:'Morno', frio:'Frio' }[l.temperatura] || 'Morno';
+
+      let followupHtml = '';
+      if (l.followup) {
+        const fu = new Date(l.followup + 'T00:00:00');
+        const diff = Math.ceil((fu - today) / (1000*60*60*24));
+        const cls = diff < 0 ? 'followup-late' : diff === 0 ? 'followup-warn' : 'followup-ok';
+        const lbl = diff < 0 ? `Atrasado ${Math.abs(diff)}d` : diff === 0 ? 'Hoje!' : `Em ${diff}d`;
+        followupHtml = `<div class="lead-followup"><i class="ti ti-clock" style="font-size:10px"></i> <span class="${cls}">${lbl}</span></div>`;
+      }
+
+      const next = nextCol[st];
+      const prev = prevCol[st];
+      const moveBtns = [
+        prev ? `<button class="lead-move-btn back" onclick="event.stopPropagation();moveLead('${l.id}','${prev}')">← ${colNames[prev]}</button>` : '',
+        next ? `<button class="lead-move-btn" onclick="event.stopPropagation();moveLead('${l.id}','${next}')">${colNames[next]} →</button>` : '',
+      ].filter(Boolean).join('');
+
+      const waNum = (l.whatsapp || '').replace(/\D/g,'');
+      const waBtn = waNum ? `<a href="https://wa.me/55${waNum}" target="_blank" onclick="event.stopPropagation()" style="color:var(--verde);font-size:12px;text-decoration:none"><i class="ti ti-brand-whatsapp"></i></a>` : '';
+
+      return `<div class="${st === 'perdido' ? 'lead-perdido' : 'lead-card'}" onclick="openLeadView('${l.id}')">
+        <div class="lead-card-top">
+          <span class="lead-name">${l.nome || '—'}</span>
+          <div class="lead-card-btns">
+            ${waBtn}
+            <button class="del-btn" onclick="event.stopPropagation();deleteLeadConfirm('${l.id}')" title="excluir"><i class="ti ti-trash"></i></button>
+          </div>
+        </div>
+        <span class="lead-temp ${tempClass}">${tempLabel}</span>
+        ${l.servico ? `<div class="lead-servico">${l.servico}</div>` : ''}
+        ${l.origem ? `<div class="lead-origem"><i class="ti ti-source" style="font-size:10px"></i>${l.origem}</div>` : ''}
+        ${followupHtml}
+        <div class="lead-footer">${moveBtns}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+async function moveLead(id, novoStatus) {
+  const lead = leadsCache.find(l => l.id === id);
+  if (!lead) return;
+  lead.status = novoStatus;
+  renderLeads();
+  try {
+    await fetch(`${SB_URL}/rest/v1/eurafa_leads?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...SB_HDR, 'Prefer':'return=minimal' },
+      body: JSON.stringify({ status: novoStatus })
+    });
+  } catch(e) { console.error('Erro ao mover lead:', e); }
+}
+
+function openLeadModal(status) {
+  editingLeadId = null;
+  document.getElementById('l-nome').value = '';
+  document.getElementById('l-whats').value = '';
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-servico').value = '';
+  document.getElementById('l-temp').value = 'morno';
+  document.getElementById('l-origem').value = '';
+  document.getElementById('l-followup').value = '';
+  document.getElementById('l-notas').value = '';
+  if (status) {
+    document.getElementById('l-status-hidden').value = status;
+  } else {
+    document.getElementById('l-status-hidden').value = 'novo';
+  }
+  document.getElementById('modal-lead').classList.add('open');
+  setTimeout(() => document.getElementById('l-nome').focus(), 100);
+}
+
+function closeLeadModal() {
+  document.getElementById('modal-lead').classList.remove('open');
+  editingLeadId = null;
+}
+
+async function saveLead() {
+  const nome = document.getElementById('l-nome').value.trim();
+  if (!nome) { document.getElementById('l-nome').focus(); return; }
+
+  const lead = {
+    id: editingLeadId || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+    nome,
+    whatsapp: document.getElementById('l-whats').value.trim(),
+    email: document.getElementById('l-email').value.trim(),
+    servico: document.getElementById('l-servico').value,
+    temperatura: document.getElementById('l-temp').value,
+    origem: document.getElementById('l-origem').value,
+    status: document.getElementById('l-status-hidden').value || 'novo',
+    followup: document.getElementById('l-followup').value || null,
+    notas: editingLeadId ? (leadsCache.find(l => l.id === editingLeadId)?.notas || []) : [],
+  };
+
+  const notaTexto = document.getElementById('l-notas').value.trim();
+  if (notaTexto) {
+    lead.notas = [{ texto: notaTexto, data: new Date().toISOString() }, ...lead.notas];
+  }
+
+  if (editingLeadId) {
+    const idx = leadsCache.findIndex(l => l.id === editingLeadId);
+    if (idx >= 0) leadsCache[idx] = { ...leadsCache[idx], ...lead };
+  } else {
+    leadsCache.unshift(lead);
+  }
+
+  closeLeadModal();
+  renderLeads();
+
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eurafa_leads`, {
+      method: 'POST',
+      headers: { ...SB_HDR, 'Prefer':'resolution=merge-duplicates' },
+      body: JSON.stringify({
+        id: lead.id,
+        nome: lead.nome,
+        whatsapp: lead.whatsapp || null,
+        email: lead.email || null,
+        servico: lead.servico || null,
+        temperatura: lead.temperatura,
+        origem: lead.origem || null,
+        status: lead.status,
+        followup: lead.followup,
+        notas: lead.notas,
+      })
+    });
+    if (!r.ok) throw new Error(await r.text());
+  } catch(e) {
+    console.error('Erro ao salvar lead:', e);
+    alert('Não foi possível salvar agora. Verifique sua conexão.');
+  }
+}
+
+function openLeadView(id) {
+  const l = leadsCache.find(l => l.id === id);
+  if (!l) return;
+
+  const tempLabel = { quente:'Quente 🔥', morno:'Morno', frio:'Frio' }[l.temperatura] || 'Morno';
+  const tempClass = { quente:'temp-quente', morno:'temp-morno', frio:'temp-frio' }[l.temperatura] || 'temp-morno';
+  const colNames = { novo:'Novo', conversa:'Em conversa', proposta:'Proposta enviada', cliente:'Cliente', perdido:'Perdido' };
+
+  document.getElementById('lv-temp-badge').innerHTML = `<span class="lead-temp ${tempClass}">${tempLabel}</span>`;
+  document.getElementById('lv-nome').textContent = l.nome || '—';
+  document.getElementById('lv-whats').textContent = l.whatsapp || '—';
+  document.getElementById('lv-email').textContent = l.email || '—';
+  document.getElementById('lv-servico').textContent = l.servico || '—';
+  document.getElementById('lv-origem').textContent = l.origem || '—';
+  document.getElementById('lv-followup').textContent = l.followup ? new Date(l.followup + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
+  document.getElementById('lv-status').textContent = colNames[l.status] || l.status;
+
+  const notasBlock = document.getElementById('lv-notas-block');
+  const notas = Array.isArray(l.notas) ? l.notas : [];
+  if (notas.length) {
+    notasBlock.style.display = 'block';
+    document.getElementById('lv-notas').innerHTML = notas.map(n =>
+      `<div class="lead-hist-item"><div class="lead-hist-date">${new Date(n.data).toLocaleDateString('pt-BR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>${n.texto}</div>`
+    ).join('');
+  } else {
+    notasBlock.style.display = 'none';
+  }
+
+  document.getElementById('lv-nova-nota').value = '';
+
+  const nextCol = { novo:'conversa', conversa:'proposta', proposta:'cliente', cliente:null, perdido:null };
+  const prevCol = { novo:null, conversa:'novo', proposta:'conversa', cliente:'proposta', perdido:null };
+  const next = nextCol[l.status];
+  const prev = prevCol[l.status];
+  const moveBtns = document.getElementById('lv-move-btns');
+  moveBtns.innerHTML = [
+    prev ? `<button class="lead-move-btn back" onclick="moveLead('${l.id}','${prev}');closeLeadViewModal()">← ${colNames[prev]}</button>` : '',
+    next ? `<button class="lead-move-btn" onclick="moveLead('${l.id}','${next}');closeLeadViewModal()">${colNames[next]} →</button>` : '',
+    l.whatsapp ? `<a class="lead-move-btn" style="background:var(--verde-light);border-color:var(--verde)" href="https://wa.me/55${l.whatsapp.replace(/\D/g,'')}" target="_blank"><i class="ti ti-brand-whatsapp"></i> WhatsApp</a>` : '',
+  ].filter(Boolean).join('');
+
+  document.getElementById('lv-del-btn').onclick = () => { closeLeadViewModal(); deleteLeadConfirm(l.id); };
+  document.getElementById('modal-lead-view').classList.add('open');
+  document.getElementById('modal-lead-view').dataset.leadId = id;
+}
+
+function closeLeadViewModal() {
+  document.getElementById('modal-lead-view').classList.remove('open');
+}
+
+function switchToLeadEdit() {
+  const id = document.getElementById('modal-lead-view').dataset.leadId;
+  const l = leadsCache.find(l => l.id === id);
+  if (!l) return;
+  closeLeadViewModal();
+  editingLeadId = id;
+  setTimeout(() => {
+    document.getElementById('l-nome').value = l.nome || '';
+    document.getElementById('l-whats').value = l.whatsapp || '';
+    document.getElementById('l-email').value = l.email || '';
+    document.getElementById('l-servico').value = l.servico || '';
+    document.getElementById('l-temp').value = l.temperatura || 'morno';
+    document.getElementById('l-origem').value = l.origem || '';
+    document.getElementById('l-followup').value = l.followup || '';
+    document.getElementById('l-notas').value = '';
+    document.getElementById('l-status-hidden').value = l.status || 'novo';
+    document.getElementById('modal-lead').classList.add('open');
+    setTimeout(() => document.getElementById('l-nome').focus(), 100);
+  }, 50);
+}
+
+async function addLeadNota() {
+  const texto = document.getElementById('lv-nova-nota').value.trim();
+  if (!texto) return;
+
+  const id = document.getElementById('modal-lead-view').dataset.leadId;
+  const l = leadsCache.find(l => l.id === id);
+  if (!l) return;
+
+  const nota = { texto, data: new Date().toISOString() };
+  l.notas = [nota, ...(l.notas || [])];
+
+  document.getElementById('lv-nova-nota').value = '';
+  openLeadView(id);
+
+  try {
+    await fetch(`${SB_URL}/rest/v1/eurafa_leads?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...SB_HDR, 'Prefer':'return=minimal' },
+      body: JSON.stringify({ notas: l.notas })
+    });
+  } catch(e) { console.error('Erro ao salvar nota:', e); }
+}
+
+async function deleteLeadConfirm(id) {
+  if (!confirm('Excluir esse lead?')) return;
+  leadsCache = leadsCache.filter(l => l.id !== id);
+  renderLeads();
+  try {
+    await fetch(`${SB_URL}/rest/v1/eurafa_leads?id=eq.${id}`, { method:'DELETE', headers: SB_HDR });
+  } catch(e) { console.error('Erro ao excluir lead:', e); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MÓDULO MINHA PÁGINA
+// ═══════════════════════════════════════════════════════════
+let paginaConfig = null;
+let paginaFotoB64 = null;
+let linksEditorData = [];
+let paginaEstilo = {
+  bgTipo: 'solido',
+  bgCor1: '#3D5A3E',
+  bgCor2: '#C4673A',
+  degradêDir: 'to bottom',
+  fonte: 'Poppins',
+  txtCor: '#F9F5F0',
+  btnEstilo: 'solido',
+  btnRadius: '0px',
+  btnCor: 'rgba(249,245,240,0.07)',
+  btnBorda: 'rgba(249,245,240,0.12)',
+};
+
+function previewPagina() {
+  // Salva temporariamente e abre prévia em nova aba
+  savePagina().then(() => {
+    // Abrir a página de links em nova aba após salvar
+    window.open('https://lucreiprospeccao.netlify.app/links.html', '_blank');
+  });
+}
+
+function syncColor(colorId, hexId) {
+  const val = document.getElementById(colorId).value;
+  document.getElementById(hexId).value = val;
+  updatePreview();
+}
+
+function toggleAparencia() {
+  const body = document.getElementById('ap-body');
+  const chevron = document.getElementById('ap-chevron');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+async function initPagina() {
+  // Mostrar links padrão imediatamente enquanto carrega
+  linksEditorData = [...LINKS_PADRAO];
+  renderLinksEditor();
+
+  // Tentar carregar do banco (só funciona online)
+  await loadPagina();
+  renderPaginaEditor();
+  updatePreview();
+}
+
+const LINKS_PADRAO = [
+  { id:'quiz', titulo:'Quero uma consultoria financeira', subtitulo:'Responda algumas perguntas e veja se faz sentido pra você', url:'https://lucreiprospeccao.netlify.app', destaque:true, ativo:true },
+  { id:'lucrei', titulo:'Lucrei · App Financeiro', subtitulo:'Organize seu negócio e suas finanças em um só lugar', url:'https://sistemalucrei.netlify.app/', destaque:false, ativo:true },
+  { id:'whatsapp', titulo:'WhatsApp', subtitulo:'Fala comigo diretamente', url:'https://wa.me/5567991174813?text=Oi%20Rafaela%2C%20vim%20pelo%20seu%20link%20e%20quero%20saber%20mais%20sobre%20a%20consultoria!', destaque:false, ativo:true },
+];
+
+async function loadPagina() {
+  const fallback = {
+    nome: 'Rafaela Ladvig',
+    handle: '@eurafafinancas',
+    bio: 'Consultora financeira para mulheres empreendedoras que faturam bem mas ainda não se sentem donas do próprio dinheiro.',
+    links: LINKS_PADRAO,
+    foto_url: null,
+    estilo: null,
+  };
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/eurafa_pagina?id=eq.config', { headers: SB_HDR });
+    const rows = await r.json();
+    const row = rows[0];
+    paginaConfig = { ...fallback, ...(row || {}) };
+    // Se links vazios ou inválidos, usar padrão
+    if (!Array.isArray(paginaConfig.links) || paginaConfig.links.filter(l => l.titulo || l.url).length === 0) {
+      paginaConfig.links = LINKS_PADRAO;
+    }
+    if (paginaConfig.estilo) {
+      paginaEstilo = { ...paginaEstilo, ...paginaConfig.estilo };
+    }
+  } catch(e) {
+    console.error('Erro ao carregar config da página:', e);
+    paginaConfig = fallback;
+  }
+}
+
+function renderPaginaEditor() {
+  if (!paginaConfig) return;
+  document.getElementById('pg-nome').value = paginaConfig.nome || '';
+  document.getElementById('pg-handle').value = paginaConfig.handle || '';
+  document.getElementById('pg-bio').value = paginaConfig.bio || '';
+
+  if (paginaConfig.foto_url) {
+    document.getElementById('pagina-foto-img').src = paginaConfig.foto_url;
+    document.getElementById('pagina-foto-img').style.display = 'block';
+    document.getElementById('pagina-foto-placeholder').style.display = 'none';
+    paginaFotoB64 = paginaConfig.foto_url;
+    document.getElementById('prev-avatar').innerHTML = `<img src="${paginaConfig.foto_url}" alt="foto">`;
+  }
+
+  // Restaurar estilos salvos
+  const e = paginaEstilo;
+  document.getElementById('pg-bg-cor1').value = e.bgCor1;
+  document.getElementById('pg-bg-cor1-hex').value = e.bgCor1;
+  document.getElementById('pg-bg-cor2').value = e.bgCor2;
+  document.getElementById('pg-bg-cor2-hex').value = e.bgCor2;
+  document.getElementById('pg-txt-cor').value = e.txtCor || '#F9F5F0';
+  document.getElementById('pg-txt-cor-hex').value = e.txtCor || '#F9F5F0';
+  document.getElementById('pg-btn-cor').value = '#ffffff';
+  document.getElementById('pg-btn-cor-hex').value = e.btnCor || '#ffffff26';
+  document.getElementById('pg-degradê-dir').value = e.degradêDir || 'to bottom';
+
+  // Tipo de fundo
+  document.querySelectorAll('input[name="bg-tipo"]').forEach(r => {
+    r.checked = r.value === (e.bgTipo || 'solido');
+  });
+  onBgTipoChange();
+
+  linksEditorData = Array.isArray(paginaConfig.links) ? [...paginaConfig.links] : [];
+  renderLinksEditor();
+}
+
+function onBgTipoChange() {
+  const tipo = document.querySelector('input[name="bg-tipo"]:checked')?.value || 'solido';
+  paginaEstilo.bgTipo = tipo;
+  document.getElementById('bg-cor1-label').textContent = tipo === 'solido' ? 'Cor do fundo' : 'Primeira cor';
+  document.getElementById('bg-cor2-wrap').style.display = tipo === 'degradê' ? 'block' : 'none';
+  document.getElementById('degradê-dir-wrap').style.display = tipo === 'degradê' ? 'block' : 'none';
+  updatePreview();
+}
+
+function syncColorHex(colorId, hexId) {
+  const hex = document.getElementById(hexId).value;
+  if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+    document.getElementById(colorId).value = hex;
+  }
+  updatePreview();
+}
+
+function selectFont(font, btn) {
+  document.querySelectorAll('.font-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  paginaEstilo.fonte = font;
+  updatePreview();
+}
+
+function selectBtnStyle(style, btn) {
+  btn.closest('.btn-style-grid').querySelectorAll('.btn-style-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  paginaEstilo.btnEstilo = style;
+  updatePreview();
+}
+
+function selectBtnRadius(radius, btn) {
+  btn.closest('.btn-style-grid').querySelectorAll('.btn-style-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  paginaEstilo.btnRadius = radius;
+  updatePreview();
+}
+
+function getBgStyle() {
+  const e = paginaEstilo;
+  const cor1 = document.getElementById('pg-bg-cor1')?.value || e.bgCor1;
+  const cor2 = document.getElementById('pg-bg-cor2')?.value || e.bgCor2;
+  const dir = document.getElementById('pg-degradê-dir')?.value || 'to bottom';
+  if (e.bgTipo === 'degradê') return `linear-gradient(${dir}, ${cor1}, ${cor2})`;
+  return cor1;
+}
+
+function getLinkStyle(destaque) {
+  const e = paginaEstilo;
+  const btnCor = document.getElementById('pg-btn-cor')?.value || '#ffffff';
+  const radius = e.btnRadius || '0px';
+  const txtCor = document.getElementById('pg-txt-cor')?.value || '#F9F5F0';
+
+  const destaqueColor = '#C4673A';
+  const bgColor = destaque ? destaqueColor : (e.btnEstilo === 'outline' ? 'transparent' : btnCor + (e.btnEstilo === 'solido' ? '26' : '26'));
+
+  let style = `border-radius:${radius};color:${destaque ? '#fff' : txtCor};`;
+  if (destaque) {
+    style += `background:${destaqueColor};border:1px solid ${destaqueColor};`;
+  } else if (e.btnEstilo === 'solido') {
+    style += `background:rgba(249,245,240,0.07);border:1px solid rgba(249,245,240,0.15);`;
+  } else if (e.btnEstilo === 'outline') {
+    style += `background:transparent;border:2px solid rgba(249,245,240,0.4);`;
+  } else if (e.btnEstilo === 'sombra') {
+    style += `background:rgba(249,245,240,0.1);border:none;box-shadow:3px 3px 0 rgba(0,0,0,0.25);`;
+  }
+  return style;
+}
+
+function updatePreview() {
+  // Atualiza o objeto de estilo interno para refletir os controles atuais
+  const tipo = document.querySelector('input[name="bg-tipo"]:checked')?.value || 'solido';
+  paginaEstilo.bgTipo = tipo;
+  paginaEstilo.bgCor1 = document.getElementById('pg-bg-cor1')?.value || '#3D5A3E';
+  paginaEstilo.bgCor2 = document.getElementById('pg-bg-cor2')?.value || '#C4673A';
+  paginaEstilo.degradêDir = document.getElementById('pg-degradê-dir')?.value || 'to bottom';
+  paginaEstilo.txtCor = document.getElementById('pg-txt-cor')?.value || '#F9F5F0';
+  // btnEstilo e btnRadius são atualizados pelos próprios botões de seleção
+}
+
+function renderLinksEditor() {
+  // Remover links completamente vazios (sem título e sem URL)
+  linksEditorData = linksEditorData.filter(l => l.titulo || l.url);
+  const list = document.getElementById('links-editor-list');
+  if (!linksEditorData.length) {
+    list.innerHTML = '<p style="font-size:0.78rem;color:var(--cinza);text-align:center;padding:1rem 0">Nenhum link ainda.</p>';
+    updatePreview(); return;
+  }
+  list.innerHTML = linksEditorData.map((l, i) => `
+    <div class="link-editor-card ${l.destaque ? 'destaque-card' : ''}">
+      <div class="link-editor-card-header">
+        <span class="link-editor-card-title">${l.titulo || 'Sem título'}</span>
+        <div class="link-editor-actions">
+          <button class="icon-btn" onclick="moveLinkEditor(${i},-1)" ${i===0?'disabled style="opacity:0.3"':''}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+          <button class="icon-btn" onclick="moveLinkEditor(${i},1)" ${i===linksEditorData.length-1?'disabled style="opacity:0.3"':''}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button class="icon-btn danger" onclick="removeLinkEditor(${i})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="link-editor-fields">
+        <div class="link-editor-row">
+          <input class="editor-input" placeholder="Título" value="${(l.titulo||'').replace(/"/g,'&quot;')}" oninput="linksEditorData[${i}].titulo=this.value;updatePreview()">
+          <input class="editor-input" placeholder="URL" value="${(l.url||'').replace(/"/g,'&quot;')}" oninput="linksEditorData[${i}].url=this.value">
+        </div>
+        <input class="editor-input" placeholder="Subtítulo (opcional)" value="${(l.subtitulo||'').replace(/"/g,'&quot;')}" oninput="linksEditorData[${i}].subtitulo=this.value;updatePreview()">
+        <div class="check-row">
+          <input type="checkbox" id="dest-${i}" ${l.destaque?'checked':''} onchange="linksEditorData[${i}].destaque=this.checked;renderLinksEditor()">
+          <label for="dest-${i}">Destaque</label>
+          <span style="margin-left:auto"></span>
+          <input type="checkbox" id="ativo-${i}" ${l.ativo!==false?'checked':''} onchange="linksEditorData[${i}].ativo=this.checked;updatePreview()">
+          <label for="ativo-${i}">Ativo</label>
+        </div>
+      </div>
+    </div>`).join('');
+  updatePreview();
+}
+
+function addLinkEditor() {
+  linksEditorData.push({ id: Date.now().toString(36), titulo:'', subtitulo:'', url:'', destaque:false, ativo:true });
+  renderLinksEditor();
+}
+function removeLinkEditor(i) { linksEditorData.splice(i,1); renderLinksEditor(); }
+function moveLinkEditor(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= linksEditorData.length) return;
+  [linksEditorData[i], linksEditorData[j]] = [linksEditorData[j], linksEditorData[i]];
+  renderLinksEditor();
+}
+
+async function savePagina() {
+  const btn = document.getElementById('btn-save-pagina');
+  const status = document.getElementById('pagina-save-status');
+  btn.disabled = true; btn.textContent = 'Salvando...'; status.style.display = 'none';
+
+  // Capturar estado atual dos estilos
+  paginaEstilo.bgCor1 = document.getElementById('pg-bg-cor1').value;
+  paginaEstilo.bgCor2 = document.getElementById('pg-bg-cor2').value;
+  paginaEstilo.degradêDir = document.getElementById('pg-degradê-dir').value;
+  paginaEstilo.txtCor = document.getElementById('pg-txt-cor').value;
+  paginaEstilo.btnCor = document.getElementById('pg-btn-cor').value;
+  paginaEstilo.bgTipo = document.querySelector('input[name="bg-tipo"]:checked')?.value || 'solido';
+
+  const payload = {
+    id: 'config',
+    nome: document.getElementById('pg-nome').value.trim(),
+    handle: document.getElementById('pg-handle').value.trim(),
+    bio: document.getElementById('pg-bio').value.trim(),
+    links: linksEditorData,
+    foto_url: paginaFotoB64 || paginaConfig?.foto_url || null,
+    estilo: paginaEstilo,
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eurafa_pagina`, {
+      method: 'POST',
+      headers: { ...SB_HDR, 'Prefer':'resolution=merge-duplicates' },
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error(await r.text());
+    status.textContent = '✓ Salvo! A página pública já foi atualizada.';
+    status.style.color = 'var(--musgo)';
+    paginaConfig = { ...paginaConfig, ...payload };
+  } catch(e) {
+    console.error('Erro ao salvar:', e);
+    status.textContent = '✗ Erro ao salvar. Verifique sua conexão.';
+    status.style.color = '#cc4444';
+  }
+
+  btn.disabled = false; btn.textContent = 'Salvar e publicar';
+  status.style.display = 'block';
+  setTimeout(() => { status.style.display = 'none'; }, 4000);
+}
+
+// ── CROP FOTO ──
+let pgImgW=0,pgImgH=0,pgScale=1,pgMinScale=0.5,pgPosX=0,pgPosY=0,pgDragging=false,pgLastX=0,pgLastY=0,pgPinch=0;
+
+document.getElementById('pagina-foto-input')?.addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('crop-img-pagina');
+    img.onload = () => {
+      pgImgW=img.naturalWidth; pgImgH=img.naturalHeight;
+      const cs = document.getElementById('crop-container-pagina').offsetWidth;
+      pgMinScale = cs/Math.min(pgImgW,pgImgH); pgScale=pgMinScale;
+      pgPosX=(cs-pgImgW*pgScale)/2; pgPosY=(cs-pgImgH*pgScale)/2;
+      applyPgCrop();
+      const zr=document.getElementById('crop-zoom-pagina');
+      zr.min=pgMinScale; zr.max=Math.max(pgMinScale*4,3); zr.value=pgScale;
+      document.getElementById('crop-overlay-pagina').classList.remove('hidden');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file); e.target.value='';
+});
+
+function applyPgCrop() {
+  const img=document.getElementById('crop-img-pagina');
+  img.style.width=pgImgW+'px'; img.style.height=pgImgH+'px';
+  img.style.transform=`translate(${pgPosX}px,${pgPosY}px) scale(${pgScale})`; img.style.transformOrigin='0 0';
+}
+function clampPg() {
+  const cs=document.getElementById('crop-container-pagina').offsetWidth;
+  pgPosX=Math.min(0,Math.max(cs-pgImgW*pgScale,pgPosX));
+  pgPosY=Math.min(0,Math.max(cs-pgImgH*pgScale,pgPosY));
+}
+document.getElementById('crop-zoom-pagina')?.addEventListener('input', function() {
+  const cs=document.getElementById('crop-container-pagina').offsetWidth;
+  const cx=cs/2,cy=cs/2,old=pgScale; pgScale=parseFloat(this.value);
+  pgPosX=cx-(cx-pgPosX)*(pgScale/old); pgPosY=cy-(cy-pgPosY)*(pgScale/old);
+  clampPg(); applyPgCrop();
+});
+const pgCont=document.getElementById('crop-container-pagina');
+pgCont?.addEventListener('mousedown',e=>{pgDragging=true;pgLastX=e.clientX;pgLastY=e.clientY;});
+window.addEventListener('mousemove',e=>{if(!pgDragging)return;pgPosX+=e.clientX-pgLastX;pgPosY+=e.clientY-pgLastY;pgLastX=e.clientX;pgLastY=e.clientY;clampPg();applyPgCrop();});
+window.addEventListener('mouseup',()=>{pgDragging=false;});
+pgCont?.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){pgDragging=true;pgLastX=e.touches[0].clientX;pgLastY=e.touches[0].clientY;}
+  else if(e.touches.length===2){pgDragging=false;pgPinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+  e.preventDefault();},{passive:false});
+pgCont?.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&pgDragging){pgPosX+=e.touches[0].clientX-pgLastX;pgPosY+=e.touches[0].clientY-pgLastY;pgLastX=e.touches[0].clientX;pgLastY=e.touches[0].clientY;clampPg();applyPgCrop();}
+  else if(e.touches.length===2){const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const d=nd/pgPinch;pgPinch=nd;const cs=pgCont.offsetWidth;const cx=cs/2,cy=cs/2,old=pgScale;pgScale=Math.min(Math.max(pgScale*d,pgMinScale),parseFloat(document.getElementById('crop-zoom-pagina').max));pgPosX=cx-(cx-pgPosX)*(pgScale/old);pgPosY=cy-(cy-pgPosY)*(pgScale/old);document.getElementById('crop-zoom-pagina').value=pgScale;clampPg();applyPgCrop();}
+  e.preventDefault();},{passive:false});
+pgCont?.addEventListener('touchend',()=>{pgDragging=false;});
+
+function cancelCropPagina(){document.getElementById('crop-overlay-pagina').classList.add('hidden');}
+function confirmCropPagina(){
+  const cs=document.getElementById('crop-container-pagina').offsetWidth;
+  const canvas=document.createElement('canvas'); canvas.width=400; canvas.height=400;
+  const ctx=canvas.getContext('2d');
+  ctx.beginPath(); ctx.arc(200,200,200,0,Math.PI*2); ctx.clip();
+  const ratio=400/cs;
+  ctx.drawImage(document.getElementById('crop-img-pagina'),0,0,pgImgW,pgImgH,pgPosX*ratio,pgPosY*ratio,pgImgW*pgScale*ratio,pgImgH*pgScale*ratio);
+  const dataURL=canvas.toDataURL('image/jpeg',0.92);
+  paginaFotoB64=dataURL;
+  const img=document.getElementById('pagina-foto-img'); img.src=dataURL; img.style.display='block';
+  document.getElementById('pagina-foto-placeholder').style.display='none';
+  document.getElementById('prev-avatar').innerHTML=`<img src="${dataURL}" alt="foto">`;
+  document.getElementById('crop-overlay-pagina').classList.add('hidden');
+}
+
+if (location.search.includes('admin') || location.href.includes('?admin')) {
+  window.addEventListener('load', () => openAdmin());
+}
+
+// Área secreta no canto inferior direito (clique 3x para abrir admin)
+const secretBtn = document.createElement('div');
+secretBtn.style.cssText = 'position:fixed;bottom:0;right:0;width:60px;height:60px;z-index:9999;cursor:default;';
+secretBtn.title = '';
+let secretClicks = 0;
+let secretTimer = null;
+secretBtn.addEventListener('click', () => {
+  secretClicks++;
+  clearTimeout(secretTimer);
+  secretTimer = setTimeout(() => { secretClicks = 0; }, 800);
+  if (secretClicks >= 3) {
+    secretClicks = 0;
+    openAdmin();
+  }
+});
+document.body.appendChild(secretBtn);
 </script>
 </body>
 </html>
